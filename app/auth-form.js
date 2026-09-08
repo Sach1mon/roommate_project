@@ -27,8 +27,6 @@ function SignUpForm({ action, isPending, state }) {
           aria-invalid={Boolean(state.errors.name?.length)}
           autoComplete="name"
           id="sign-up-name"
-          maxLength={80}
-          minLength={2}
           name="name"
           required
           size={32}
@@ -45,7 +43,6 @@ function SignUpForm({ action, isPending, state }) {
           aria-invalid={Boolean(state.errors.email?.length)}
           autoComplete="email"
           id="sign-up-email"
-          maxLength={254}
           name="email"
           required
           size={32}
@@ -58,21 +55,15 @@ function SignUpForm({ action, isPending, state }) {
       <p>
         <label htmlFor="sign-up-password">Password</label>
         <input
-          aria-describedby="sign-up-password-help sign-up-password-error"
+          aria-describedby="sign-up-password-error"
           aria-invalid={Boolean(state.errors.password?.length)}
           autoComplete="new-password"
           id="sign-up-password"
-          maxLength={128}
-          minLength={8}
           name="password"
           required
           size={32}
           type="password"
         />
-        <br />
-        <small id="sign-up-password-help">
-          Use between 8 and 128 characters.
-        </small>
         <br />
         <FieldErrors
           errors={state.errors.password}
@@ -101,7 +92,6 @@ function SignInForm({ action, isPending, state }) {
           aria-invalid={Boolean(state.errors.email?.length)}
           autoComplete="email"
           id="sign-in-email"
-          maxLength={254}
           name="email"
           required
           size={32}
@@ -118,7 +108,6 @@ function SignInForm({ action, isPending, state }) {
           aria-invalid={Boolean(state.errors.password?.length)}
           autoComplete="current-password"
           id="sign-in-password"
-          maxLength={128}
           name="password"
           required
           size={32}

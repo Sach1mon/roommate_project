@@ -21,28 +21,24 @@ test("validateSignUpForm normalizes valid account details", () => {
   });
 });
 
-test("validateSignUpForm returns field errors for invalid details", () => {
+test("validateSignUpForm returns errors for missing required details", () => {
   const formData = new FormData();
-  formData.set("name", "A");
-  formData.set("email", "not-an-email");
-  formData.set("password", "short");
 
   assert.deepEqual(validateSignUpForm(formData), {
     errors: {
-      email: ["Enter a valid email address."],
-      name: ["Enter a name with at least 2 characters."],
-      password: ["Use at least 8 characters for your password."],
+      name: ["Enter your name."],
+      email: ["Enter your email address."],
+      password: ["Enter your password."],
     },
   });
 });
 
-test("validateSignInForm requires both valid email and password values", () => {
+test("validateSignInForm returns errors for missing required details", () => {
   const formData = new FormData();
-  formData.set("email", "invalid");
 
   assert.deepEqual(validateSignInForm(formData), {
     errors: {
-      email: ["Enter a valid email address."],
+      email: ["Enter your email address."],
       password: ["Enter your password."],
     },
   });
