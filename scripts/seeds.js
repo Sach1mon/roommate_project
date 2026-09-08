@@ -1,7 +1,9 @@
-const path = require("node:path");
-const { MongoClient, ObjectId } = require("mongodb");
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { ObjectId } from "mongodb";
 
-const PROJECT_DIRECTORY = path.resolve(__dirname, "..");
+const CURRENT_FILE = fileURLToPath(import.meta.url);
+const PROJECT_DIRECTORY = path.resolve(path.dirname(CURRENT_FILE), "..");
 const TEST_PASSWORD = "Roommate123!";
 
 function createObjectId(number) {
@@ -654,19 +656,16 @@ async function upsertCollection(database, collectionName, documents) {
 async function seedDatabase() {
     loadLocalEnvironment();
 
-    const mongoUrl = process.env.MONGODB_URI || "mongodb://127.0.0.1:27017";
-    const databaseName = process.env.MONGODB_DB || "roommate_project";
-    const mongoClient = new MongoClient(mongoUrl);
+    const { closeDb, connectDb, db } = await import("../lib/db.js");
 
     try {
-        await mongoClient.connect();
+        await connectDb();
 
-        const database = mongoClient.db(databaseName);
         const seedData = await createSeedData();
 
         for (const [collectionName, documents] of Object.entries(seedData)) {
             const result = await upsertCollection(
-                database,
+                db,
                 collectionName,
                 documents,
             );
@@ -676,22 +675,24 @@ async function seedDatabase() {
             );
         }
 
-        console.log(`Seed data is ready in database "${databaseName}".`);
+        console.log(`Seed data is ready in database "${db.databaseName}".`);
         console.log("Test user emails use the @example.com domain.");
         console.log(`Test password for every seeded user: ${TEST_PASSWORD}`);
     } finally {
-        await mongoClient.close();
+        await closeDb();
     }
 }
 
-if (require.main === module) {
+const executedFile = process.argv[1] ? path.resolve(process.argv[1]) : null;
+
+if (executedFile === CURRENT_FILE) {
     seedDatabase().catch((error) => {
         console.error("Database seeding failed:", error);
         process.exitCode = 1;
     });
 }
 
-module.exports = {
+export {
     createSeedData,
     seedDatabase,
 };
