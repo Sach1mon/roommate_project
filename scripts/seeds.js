@@ -122,13 +122,11 @@ async function createSeedData() {
         {
             _id: ids.households.mapleHouse,
             name: "Maple House",
-            members: [minseoId, alexId, jamieId, priyaId],
             rules: "Clean shared spaces after use. Keep quiet hours from 10 PM to 7 AM. Tell the household before inviting overnight guests.",
         },
         {
             _id: ids.households.riversideFlat,
             name: "Riverside Flat",
-            members: [jordanId, caseyId],
             rules: "Take turns buying shared supplies. Lock the balcony door before leaving. Keep the entryway clear.",
         },
     ];

@@ -50,7 +50,6 @@ export async function createHouseholdAction(previousState, formData) {
   const users = db.collection("user");
   const householdResult = await households.insertOne({
     name,
-    members: [currentUser.id],
     rules: "",
   });
   const householdId = householdResult.insertedId.toHexString();
@@ -97,12 +96,12 @@ export async function joinHouseholdAction(previousState, formData) {
   const householdObjectId = new ObjectId(householdId);
   const households = db.collection("households");
   const users = db.collection("user");
-  const householdResult = await households.updateOne(
+  const household = await households.findOne(
     { _id: householdObjectId },
-    { $addToSet: { members: currentUser.id } },
+    { projection: { _id: 1 } },
   );
 
-  if (householdResult.matchedCount !== 1) {
+  if (!household) {
     return { message: "Household not found. Check the ID and try again." };
   }
 
@@ -125,11 +124,6 @@ export async function joinHouseholdAction(previousState, formData) {
   );
 
   if (userResult.modifiedCount !== 1) {
-    await households.updateOne(
-      { _id: householdObjectId },
-      { $pull: { members: currentUser.id } },
-    );
-
     return { message: "You could not join the household. Try again." };
   }
 

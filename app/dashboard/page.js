@@ -40,6 +40,11 @@ export default async function DashboardPage() {
         _id: new ObjectId(user.householdId),
       })
     : null;
+  const memberCount = household
+    ? await db.collection("user").countDocuments({
+        householdId: user.householdId,
+      })
+    : 0;
 
   return (
     <>
@@ -80,7 +85,7 @@ export default async function DashboardPage() {
               <dd>{user.role === "admin" ? "Admin" : "Member"}</dd>
 
               <dt>Members</dt>
-              <dd>{household.members.length}</dd>
+              <dd>{memberCount}</dd>
             </dl>
 
             <h3>House rules</h3>
