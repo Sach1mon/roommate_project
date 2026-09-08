@@ -5,17 +5,8 @@ import { useActionState, useState } from "react";
 import { signInAction, signUpAction } from "./actions/auth.js";
 
 const initialState = {
-  errors: {},
   message: "",
 };
-
-function FieldErrors({ errors, id }) {
-  if (!errors?.length) {
-    return null;
-  }
-
-  return <small id={id}>{errors.join(" ")}</small>;
-}
 
 function SignUpForm({ action, isPending, state }) {
   return (
@@ -23,8 +14,6 @@ function SignUpForm({ action, isPending, state }) {
       <p>
         <label htmlFor="sign-up-name">Name</label>
         <input
-          aria-describedby="sign-up-name-error"
-          aria-invalid={Boolean(state.errors.name?.length)}
           autoComplete="name"
           id="sign-up-name"
           name="name"
@@ -32,15 +21,11 @@ function SignUpForm({ action, isPending, state }) {
           size={32}
           type="text"
         />
-        <br />
-        <FieldErrors errors={state.errors.name} id="sign-up-name-error" />
       </p>
 
       <p>
         <label htmlFor="sign-up-email">Email</label>
         <input
-          aria-describedby="sign-up-email-error"
-          aria-invalid={Boolean(state.errors.email?.length)}
           autoComplete="email"
           id="sign-up-email"
           name="email"
@@ -48,26 +33,17 @@ function SignUpForm({ action, isPending, state }) {
           size={32}
           type="email"
         />
-        <br />
-        <FieldErrors errors={state.errors.email} id="sign-up-email-error" />
       </p>
 
       <p>
         <label htmlFor="sign-up-password">Password</label>
         <input
-          aria-describedby="sign-up-password-error"
-          aria-invalid={Boolean(state.errors.password?.length)}
           autoComplete="new-password"
           id="sign-up-password"
           name="password"
           required
           size={32}
           type="password"
-        />
-        <br />
-        <FieldErrors
-          errors={state.errors.password}
-          id="sign-up-password-error"
         />
       </p>
 
@@ -88,8 +64,6 @@ function SignInForm({ action, isPending, state }) {
       <p>
         <label htmlFor="sign-in-email">Email</label>
         <input
-          aria-describedby="sign-in-email-error"
-          aria-invalid={Boolean(state.errors.email?.length)}
           autoComplete="email"
           id="sign-in-email"
           name="email"
@@ -97,26 +71,17 @@ function SignInForm({ action, isPending, state }) {
           size={32}
           type="email"
         />
-        <br />
-        <FieldErrors errors={state.errors.email} id="sign-in-email-error" />
       </p>
 
       <p>
         <label htmlFor="sign-in-password">Password</label>
         <input
-          aria-describedby="sign-in-password-error"
-          aria-invalid={Boolean(state.errors.password?.length)}
           autoComplete="current-password"
           id="sign-in-password"
           name="password"
           required
           size={32}
           type="password"
-        />
-        <br />
-        <FieldErrors
-          errors={state.errors.password}
-          id="sign-in-password-error"
         />
       </p>
 

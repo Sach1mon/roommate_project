@@ -6,22 +6,15 @@ import { redirect } from "next/navigation";
 
 import { auth, getSession } from "@/lib/auth.js";
 
-import {
-  validateSignInForm,
-  validateSignUpForm,
-} from "./auth-validation.js";
+function readFormValue(formData, fieldName) {
+  const value = formData.get(fieldName);
 
-function validationFailure(errors) {
-  return {
-    errors,
-    message: "Please check the highlighted fields.",
-  };
+  return typeof value === "string" ? value : "";
 }
 
 function authFailure(error, fallbackMessage) {
   if (isAPIError(error)) {
     return {
-      errors: {},
       message: error.message || fallbackMessage,
     };
   }
@@ -29,21 +22,18 @@ function authFailure(error, fallbackMessage) {
   console.error(error);
 
   return {
-    errors: {},
     message: fallbackMessage,
   };
 }
 
 export async function signUpAction(previousState, formData) {
-  const validation = validateSignUpForm(formData);
-
-  if (validation.errors) {
-    return validationFailure(validation.errors);
-  }
-
   try {
     await auth.api.signUpEmail({
-      body: validation.data,
+      body: {
+        email: readFormValue(formData, "email").trim().toLowerCase(),
+        name: readFormValue(formData, "name").trim(),
+        password: readFormValue(formData, "password"),
+      },
       headers: await headers(),
     });
   } catch (error) {
@@ -54,21 +44,17 @@ export async function signUpAction(previousState, formData) {
 }
 
 export async function signInAction(previousState, formData) {
-  const validation = validateSignInForm(formData);
-
-  if (validation.errors) {
-    return validationFailure(validation.errors);
-  }
-
   try {
     await auth.api.signInEmail({
-      body: validation.data,
+      body: {
+        email: readFormValue(formData, "email").trim().toLowerCase(),
+        password: readFormValue(formData, "password"),
+      },
       headers: await headers(),
     });
   } catch (error) {
     if (isAPIError(error) && error.status === "UNAUTHORIZED") {
       return {
-        errors: {},
         message: "The email or password is incorrect.",
       };
     }
