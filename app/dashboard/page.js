@@ -2,7 +2,7 @@ import { ObjectId } from "mongodb";
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
 
-import { signOutAction } from "@/app/actions/auth.js";
+import AppHeader from "@/components/app-header.js";
 import { getSession } from "@/lib/auth.js";
 import { db } from "@/lib/db.js";
 
@@ -48,18 +48,7 @@ export default async function DashboardPage() {
 
   return (
     <>
-      <header>
-        <nav aria-label="Primary navigation">
-          <strong>Roommate</strong>
-          <a aria-current="page" href="/dashboard">
-            Dashboard
-          </a>
-        </nav>
-
-        <form action={signOutAction}>
-          <button type="submit">Log out</button>
-        </form>
-      </header>
+      <AppHeader activePage="dashboard" user={user} />
 
       <main>
         <h1>Welcome, {session.user.name}</h1>
