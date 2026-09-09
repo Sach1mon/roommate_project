@@ -1,10 +1,15 @@
 import { ObjectId } from "mongodb";
-import { redirect } from "next/navigation";
+import Link from "next/link";
 import { connection } from "next/server";
 
-import { signOutAction } from "@/app/actions/auth.js";
-import { getSession } from "@/lib/auth.js";
+import Header from "@/components/header.js";
+import { requireCurrentUser } from "@/lib/current-user.js";
 import { db } from "@/lib/db.js";
+import {
+  formatDate,
+  getChoreStatusLabel,
+  getMemberName,
+} from "@/lib/utils/display.js";
 
 import HouseholdSetup from "./household-setup.js";
 
@@ -12,27 +17,32 @@ export const metadata = {
   title: "Dashboard | Roommate",
 };
 
+function ChoreList({ chores, emptyMessage, members }) {
+  if (!chores.length) {
+    return <p>{emptyMessage}</p>;
+  }
+
+  return (
+    <ul>
+      {chores.map((chore) => (
+        <li key={chore._id.toHexString()}>
+          <strong>{chore.description}</strong>
+          <br />
+          Assigned to {getMemberName(members, chore.user, "Unassigned")}
+          {" — "}
+          {getChoreStatusLabel(chore.status)}
+          {" — Due "}
+          {formatDate(chore.deadline)}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 export default async function DashboardPage() {
   await connection();
 
-  const session = await getSession();
-
-  if (!session) {
-    redirect("/");
-  }
-
-  if (!ObjectId.isValid(session.user.id)) {
-    redirect("/");
-  }
-
-  const user = await db.collection("user").findOne({
-    _id: new ObjectId(session.user.id),
-  });
-
-  if (!user) {
-    redirect("/");
-  }
-
+  const { session, user } = await requireCurrentUser();
   const hasValidHouseholdId =
     user.householdId && ObjectId.isValid(user.householdId);
   const household = hasValidHouseholdId
@@ -40,58 +50,154 @@ export default async function DashboardPage() {
         _id: new ObjectId(user.householdId),
       })
     : null;
-  const memberCount = household
-    ? await db.collection("user").countDocuments({
-        householdId: user.householdId,
-      })
-    : 0;
+  const [members, chores, recentPosts] = household
+    ? await Promise.all([
+        db
+          .collection("user")
+          .find(
+            { householdId: user.householdId },
+            { projection: { name: 1, rating: 1, role: 1 } },
+          )
+          .sort({ role: 1, name: 1 })
+          .toArray(),
+        db
+          .collection("chores")
+          .find({ householdId: user.householdId })
+          .sort({ deadline: 1 })
+          .toArray(),
+        db
+          .collection("posts")
+          .aggregate([
+            { $match: { householdId: user.householdId } },
+            { $sort: { createdAt: -1 } },
+            { $limit: 5 },
+            { $set: { postIdForComments: { $toString: "$_id" } } },
+            {
+              $lookup: {
+                from: "comments",
+                localField: "postIdForComments",
+                foreignField: "postId",
+                as: "comments",
+              },
+            },
+            {
+              $project: {
+                commentCount: { $size: "$comments" },
+                content: 1,
+                createdAt: 1,
+                title: 1,
+                userId: 1,
+              },
+            },
+          ])
+          .toArray(),
+      ])
+    : [[], [], []];
+  const weeklyChores = chores.filter((chore) => chore.type === "weekly");
+  const monthlyChores = chores.filter((chore) => chore.type === "monthly");
 
   return (
     <>
-      <header>
-        <nav aria-label="Primary navigation">
-          <strong>Roommate</strong>
-          <a aria-current="page" href="/dashboard">
-            Dashboard
-          </a>
-        </nav>
-
-        <form action={signOutAction}>
-          <button type="submit">Log out</button>
-        </form>
-      </header>
+      <Header currentPage="dashboard" userName={user.name} />
 
       <main>
         <h1>Welcome, {session.user.name}</h1>
         <p>You are signed in as {session.user.email}.</p>
 
-        {!user.householdId ? <HouseholdSetup /> : null}
-
-        {user.householdId && !household ? (
+        {!user.householdId ? (
+          <HouseholdSetup />
+        ) : !household ? (
           <section>
             <h2>Your household</h2>
             <p>The connected household could not be found.</p>
           </section>
-        ) : null}
+        ) : (
+          <>
+            <section>
+              <h2>{household.name}</h2>
+              <dl>
+                <dt>Household ID</dt>
+                <dd>{household._id.toHexString()}</dd>
 
-        {household ? (
-          <section>
-            <h2>{household.name}</h2>
-            <dl>
-              <dt>Household ID</dt>
-              <dd>{household._id.toHexString()}</dd>
+                <dt>Your role</dt>
+                <dd>{user.role === "admin" ? "Admin" : "Member"}</dd>
 
-              <dt>Your role</dt>
-              <dd>{user.role === "admin" ? "Admin" : "Member"}</dd>
+                <dt>Members</dt>
+                <dd>{members.length}</dd>
+              </dl>
 
-              <dt>Members</dt>
-              <dd>{memberCount}</dd>
-            </dl>
+              <h3>House rules</h3>
+              <p>{household.rules || "No house rules have been added yet."}</p>
+            </section>
 
-            <h3>House rules</h3>
-            <p>{household.rules || "No house rules have been added yet."}</p>
-          </section>
-        ) : null}
+            <section>
+              <h2>Household members</h2>
+              <ul>
+                {members.map((member) => (
+                  <li key={member._id.toHexString()}>
+                    <strong>{member.name}</strong>
+                    {" — "}
+                    {member.role === "admin" ? "Admin" : "Member"}
+                    {" — Rating "}
+                    {typeof member.rating === "number" ? member.rating : 50}
+                  </li>
+                ))}
+              </ul>
+            </section>
+
+            <section>
+              <h2>Weekly chores</h2>
+              <ChoreList
+                chores={weeklyChores}
+                emptyMessage="No weekly chores have been assigned."
+                members={members}
+              />
+            </section>
+
+            <section>
+              <h2>Monthly chores</h2>
+              <ChoreList
+                chores={monthlyChores}
+                emptyMessage="No monthly chores have been assigned."
+                members={members}
+              />
+            </section>
+
+            <section>
+              <h2>Recent notice-board posts</h2>
+
+              {recentPosts.length ? (
+                <ul>
+                  {recentPosts.map((post) => (
+                    <li key={post._id.toHexString()}>
+                      <strong>
+                        <Link
+                          href={`/notice-board?post=${post._id.toHexString()}`}
+                        >
+                          {post.title}
+                        </Link>
+                      </strong>
+                      <p>{post.content}</p>
+                      <small>
+                        Posted by {getMemberName(members, post.userId)} on{" "}
+                        {formatDate(post.createdAt)}
+                        {" — "}
+                        {post.commentCount}{" "}
+                        {post.commentCount === 1 ? "comment" : "comments"}
+                      </small>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p>No notice-board posts have been created.</p>
+              )}
+
+              <p>
+                <Link href="/notice-board">View the full Notice Board</Link>
+              </p>
+            </section>
+          </>
+        )}
       </main>
     </>
   );
