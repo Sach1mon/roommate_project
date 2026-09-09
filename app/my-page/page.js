@@ -12,6 +12,7 @@ import {
 } from "@/lib/utils/display.js";
 
 import AdminChoreManagement from "./admin-chore-management.js";
+import AdminParticipation from "./admin-participation.js";
 
 export const metadata = {
   title: "My Page | Roommate",
@@ -115,23 +116,31 @@ export default async function MyPage({ searchParams }) {
   }
 
   const isAdmin = user.role === "admin";
+  const participatesAsMember = user.participatesAsMember !== false;
   let chores;
   let members = [];
   let pendingRatingRequests = [];
-  let feedbackMessage = "";
+  let choreFeedbackMessage = "";
+  let participationFeedbackMessage = "";
 
   if (isAdmin) {
     const query = await searchParams;
 
-    feedbackMessage =
+    choreFeedbackMessage =
       typeof query?.choreMessage === "string" ? query.choreMessage : "";
+    participationFeedbackMessage =
+      typeof query?.participationMessage === "string"
+        ? query.participationMessage
+        : "";
 
     [members, chores, pendingRatingRequests] = await Promise.all([
       db
         .collection("user")
         .find(
           { householdId: user.householdId },
-          { projection: { name: 1, role: 1 } },
+          {
+            projection: { name: 1, participatesAsMember: 1, role: 1 },
+          },
         )
         .sort({ name: 1 })
         .toArray(),
@@ -170,15 +179,39 @@ export default async function MyPage({ searchParams }) {
           <dt>Role</dt>
           <dd>{isAdmin ? "Admin" : "Member"}</dd>
 
+          {isAdmin ? (
+            <>
+              <dt>Household participation</dt>
+              <dd>{participatesAsMember ? "Participating" : "Admin only"}</dd>
+            </>
+          ) : null}
+
           <dt>Rating</dt>
-          <dd>{typeof user.rating === "number" ? user.rating : 50}</dd>
+          <dd>
+            {participatesAsMember
+              ? typeof user.rating === "number"
+                ? user.rating
+                : 50
+              : "Not participating"}
+          </dd>
         </dl>
 
         {isAdmin ? (
           <>
+            <AdminParticipation
+              feedbackMessage={participationFeedbackMessage}
+              participatesAsMember={participatesAsMember}
+            />
+            {participatesAsMember ? (
+              <PersonalChores
+                chores={chores.filter(
+                  (chore) => chore.user === session.user.id,
+                )}
+              />
+            ) : null}
             <AdminChoreManagement
               chores={chores}
-              feedbackMessage={feedbackMessage}
+              feedbackMessage={choreFeedbackMessage}
               household={household}
               members={members}
             />

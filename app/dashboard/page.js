@@ -56,7 +56,14 @@ export default async function DashboardPage() {
           .collection("user")
           .find(
             { householdId: user.householdId },
-            { projection: { name: 1, rating: 1, role: 1 } },
+            {
+              projection: {
+                name: 1,
+                participatesAsMember: 1,
+                rating: 1,
+                role: 1,
+              },
+            },
           )
           .sort({ role: 1, name: 1 })
           .toArray(),
@@ -95,6 +102,9 @@ export default async function DashboardPage() {
     : [[], [], []];
   const weeklyChores = chores.filter((chore) => chore.type === "weekly");
   const monthlyChores = chores.filter((chore) => chore.type === "monthly");
+  const participatingMemberCount = members.filter(
+    (member) => member.participatesAsMember !== false,
+  ).length;
 
   return (
     <>
@@ -122,8 +132,8 @@ export default async function DashboardPage() {
                 <dt>Your role</dt>
                 <dd>{user.role === "admin" ? "Admin" : "Member"}</dd>
 
-                <dt>Members</dt>
-                <dd>{members.length}</dd>
+                <dt>Participating members</dt>
+                <dd>{participatingMemberCount}</dd>
               </dl>
 
               <h3>House rules</h3>
@@ -138,8 +148,14 @@ export default async function DashboardPage() {
                     <strong>{member.name}</strong>
                     {" — "}
                     {member.role === "admin" ? "Admin" : "Member"}
-                    {" — Rating "}
-                    {typeof member.rating === "number" ? member.rating : 50}
+                    {member.participatesAsMember === false ? (
+                      " — Does not participate in chores or ratings"
+                    ) : (
+                      <>
+                        {" — Rating "}
+                        {typeof member.rating === "number" ? member.rating : 50}
+                      </>
+                    )}
                   </li>
                 ))}
               </ul>

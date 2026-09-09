@@ -44,6 +44,7 @@ export async function createHouseholdAction(previousState, formData) {
     {
       $set: {
         householdId,
+        participatesAsMember: true,
         rating:
           typeof currentUser.user.rating === "number"
             ? currentUser.user.rating
@@ -96,6 +97,7 @@ export async function joinHouseholdAction(previousState, formData) {
     {
       $set: {
         householdId,
+        participatesAsMember: true,
         rating:
           typeof currentUser.user.rating === "number"
             ? currentUser.user.rating

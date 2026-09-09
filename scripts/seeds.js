@@ -150,6 +150,7 @@ async function createSeedData() {
             createdAt: new Date("2026-08-01T09:00:00.000Z"),
             updatedAt: new Date("2026-09-08T09:00:00.000Z"),
             householdId: mapleHouseId,
+            participatesAsMember: false,
             role: "admin",
             rating: 72,
             notificationSettings: createNotificationSettings({
@@ -166,6 +167,7 @@ async function createSeedData() {
             createdAt: new Date("2026-08-02T09:00:00.000Z"),
             updatedAt: new Date("2026-09-08T09:00:00.000Z"),
             householdId: mapleHouseId,
+            participatesAsMember: true,
             role: "user",
             rating: 58,
             notificationSettings: createNotificationSettings(),
@@ -180,6 +182,7 @@ async function createSeedData() {
             createdAt: new Date("2026-08-03T09:00:00.000Z"),
             updatedAt: new Date("2026-09-08T09:00:00.000Z"),
             householdId: mapleHouseId,
+            participatesAsMember: true,
             role: "user",
             rating: 45,
             notificationSettings: createNotificationSettings({
@@ -197,6 +200,7 @@ async function createSeedData() {
             createdAt: new Date("2026-08-04T09:00:00.000Z"),
             updatedAt: new Date("2026-09-08T09:00:00.000Z"),
             householdId: mapleHouseId,
+            participatesAsMember: true,
             role: "user",
             rating: 81,
             notificationSettings: createNotificationSettings({
@@ -213,6 +217,7 @@ async function createSeedData() {
             createdAt: new Date("2026-08-05T09:00:00.000Z"),
             updatedAt: new Date("2026-09-08T09:00:00.000Z"),
             householdId: riversideFlatId,
+            participatesAsMember: true,
             role: "admin",
             rating: 67,
             notificationSettings: createNotificationSettings(),
@@ -227,6 +232,7 @@ async function createSeedData() {
             createdAt: new Date("2026-08-06T09:00:00.000Z"),
             updatedAt: new Date("2026-09-08T09:00:00.000Z"),
             householdId: riversideFlatId,
+            participatesAsMember: true,
             role: "user",
             rating: 50,
             notificationSettings: createNotificationSettings({
@@ -281,7 +287,7 @@ async function createSeedData() {
             _id: ids.chores.supplies,
             householdId: mapleHouseId,
             description: "Check and restock shared cleaning supplies",
-            user: minseoId,
+            user: jamieId,
             status: "pending",
             type: "monthly",
             deadline: new Date("2026-09-30T23:59:59.999Z"),

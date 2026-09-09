@@ -5,8 +5,8 @@ import {
   readFormValue,
   redirectToChoreManagement,
   refreshChorePages,
-  requireAdmin,
 } from "@/app/actions/chores/shared.js";
+import { requireHouseholdAdmin } from "@/lib/current-user.js";
 import { db } from "@/lib/db.js";
 
 function getPeriodStart(choreType, date) {
@@ -51,7 +51,8 @@ function advanceDeadline(currentDeadline, choreType, now) {
 }
 
 export async function rotateChoreAssignmentsAction(formData) {
-  const { household, householdId, householdObjectId } = await requireAdmin();
+  const { household, householdId, householdObjectId } =
+    await requireHouseholdAdmin();
   const choreType = readFormValue(formData, "choreType");
 
   if (!isChoreType(choreType)) {
@@ -62,7 +63,7 @@ export async function rotateChoreAssignmentsAction(formData) {
     db
       .collection("user")
       .find(
-        { householdId },
+        { householdId, participatesAsMember: { $ne: false } },
         { projection: { createdAt: 1 } },
       )
       .sort({ createdAt: 1, _id: 1 })

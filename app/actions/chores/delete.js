@@ -6,12 +6,12 @@ import {
   readFormValue,
   redirectToChoreManagement,
   refreshChorePages,
-  requireAdmin,
 } from "@/app/actions/chores/shared.js";
+import { requireHouseholdAdmin } from "@/lib/current-user.js";
 import { db } from "@/lib/db.js";
 
 export async function deleteChoreAction(formData) {
-  const { householdId } = await requireAdmin();
+  const { householdId } = await requireHouseholdAdmin();
   const choreId = readFormValue(formData, "choreId");
 
   if (!ObjectId.isValid(choreId)) {

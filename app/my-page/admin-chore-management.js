@@ -18,6 +18,10 @@ export default function AdminChoreManagement({
   members,
 }) {
   const minimumDeadline = new Date().toISOString().slice(0, 10);
+  const participatingMembers = members.filter(
+    (member) => member.participatesAsMember !== false,
+  );
+  const notEnoughParticipants = participatingMembers.length < 2;
   const weeklyReviewPending = chores.some(
     (chore) => chore.type === "weekly" && chore.status === "pending_review",
   );
@@ -32,43 +36,50 @@ export default function AdminChoreManagement({
       {feedbackMessage ? <p role="status">{feedbackMessage}</p> : null}
 
       <h3>Add a chore</h3>
-      <form action={createChoreAction}>
-        <label htmlFor="chore-description">Description</label>
-        <input
-          id="chore-description"
-          maxLength="200"
-          name="description"
-          required
-          type="text"
-        />
+      {participatingMembers.length ? (
+        <form action={createChoreAction}>
+          <label htmlFor="chore-description">Description</label>
+          <input
+            id="chore-description"
+            maxLength="200"
+            name="description"
+            required
+            type="text"
+          />
 
-        <label htmlFor="chore-assignee">Assign to</label>
-        <select id="chore-assignee" name="assignedUserId" required>
-          <option value="">Choose a household member</option>
-          {members.map((member) => (
-            <option key={member._id.toHexString()} value={member._id.toHexString()}>
-              {member.name} {member.role === "admin" ? "(Admin)" : ""}
-            </option>
-          ))}
-        </select>
+          <label htmlFor="chore-assignee">Assign to</label>
+          <select id="chore-assignee" name="assignedUserId" required>
+            <option value="">Choose a household member</option>
+            {participatingMembers.map((member) => (
+              <option
+                key={member._id.toHexString()}
+                value={member._id.toHexString()}
+              >
+                {member.name} {member.role === "admin" ? "(Admin)" : ""}
+              </option>
+            ))}
+          </select>
 
-        <label htmlFor="chore-type">Schedule</label>
-        <select id="chore-type" name="choreType" required>
-          <option value="weekly">Weekly</option>
-          <option value="monthly">Monthly</option>
-        </select>
+          <label htmlFor="chore-type">Schedule</label>
+          <select id="chore-type" name="choreType" required>
+            <option value="weekly">Weekly</option>
+            <option value="monthly">Monthly</option>
+          </select>
 
-        <label htmlFor="chore-deadline">First deadline</label>
-        <input
-          id="chore-deadline"
-          min={minimumDeadline}
-          name="deadline"
-          required
-          type="date"
-        />
+          <label htmlFor="chore-deadline">First deadline</label>
+          <input
+            id="chore-deadline"
+            min={minimumDeadline}
+            name="deadline"
+            required
+            type="date"
+          />
 
-        <button type="submit">Add chore</button>
-      </form>
+          <button type="submit">Add chore</button>
+        </form>
+      ) : (
+        <p>A participating household member is needed before adding chores.</p>
+      )}
 
       <h3>Rotate assignments</h3>
       <p>
@@ -89,7 +100,7 @@ export default function AdminChoreManagement({
 
       <form action={rotateChoreAssignmentsAction}>
         <button
-          disabled={weeklyReviewPending}
+          disabled={notEnoughParticipants || weeklyReviewPending}
           name="choreType"
           type="submit"
           value="weekly"
@@ -97,7 +108,7 @@ export default function AdminChoreManagement({
           Rotate weekly assignments
         </button>{" "}
         <button
-          disabled={monthlyReviewPending}
+          disabled={notEnoughParticipants || monthlyReviewPending}
           name="choreType"
           type="submit"
           value="monthly"
@@ -105,6 +116,10 @@ export default function AdminChoreManagement({
           Rotate monthly assignments
         </button>
       </form>
+
+      {notEnoughParticipants ? (
+        <p>At least two participating members are needed for rotation.</p>
+      ) : null}
 
       {weeklyReviewPending || monthlyReviewPending ? (
         <p>

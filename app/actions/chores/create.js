@@ -7,8 +7,8 @@ import {
   readFormValue,
   redirectToChoreManagement,
   refreshChorePages,
-  requireAdmin,
 } from "@/app/actions/chores/shared.js";
+import { requireHouseholdAdmin } from "@/lib/current-user.js";
 import { db } from "@/lib/db.js";
 
 function parseDeadline(value) {
@@ -29,7 +29,7 @@ function parseDeadline(value) {
 }
 
 export async function createChoreAction(formData) {
-  const { householdId } = await requireAdmin();
+  const { householdId } = await requireHouseholdAdmin();
   const description = readFormValue(formData, "description");
   const assignedUserId = readFormValue(formData, "assignedUserId");
   const choreType = readFormValue(formData, "choreType");
@@ -65,6 +65,7 @@ export async function createChoreAction(formData) {
     {
       _id: new ObjectId(assignedUserId),
       householdId,
+      participatesAsMember: { $ne: false },
     },
     { projection: { _id: 1 } },
   );
