@@ -10,6 +10,7 @@ import AdminChoreManagement from "./admin-chore-management.js";
 import AdminParticipation from "./admin-participation.js";
 import AdminReviews from "./admin-reviews.js";
 import PersonalChores from "./personal-chores.js";
+import RatingRequests from "./rating-requests.js";
 
 export const metadata = {
   title: "My Page | Roommate",
@@ -36,9 +37,6 @@ export default async function MyPage({ searchParams }) {
   const isAdmin = user.role === "admin";
   const participatesAsMember = user.participatesAsMember !== false;
   const query = await searchParams;
-  let chores;
-  let members = [];
-  let pendingRatingRequests = [];
   const completionFeedbackMessage =
     typeof query?.completionMessage === "string" ? query.completionMessage : "";
   const choreFeedbackMessage =
@@ -49,9 +47,12 @@ export default async function MyPage({ searchParams }) {
       : "";
   const reviewFeedbackMessage =
     typeof query?.reviewMessage === "string" ? query.reviewMessage : "";
-
-  if (isAdmin) {
-    [members, chores, pendingRatingRequests] = await Promise.all([
+  const ratingRequestFeedbackMessage =
+    typeof query?.ratingRequestMessage === "string"
+      ? query.ratingRequestMessage
+      : "";
+  const [members, chores, pendingRatingRequests, submittedRatingRequests] =
+    await Promise.all([
       db
         .collection("user")
         .find(
@@ -64,22 +65,32 @@ export default async function MyPage({ searchParams }) {
         .toArray(),
       db
         .collection("chores")
-        .find({ householdId: user.householdId })
-        .sort({ type: 1, deadline: 1 })
+        .find(
+          isAdmin
+            ? { householdId: user.householdId }
+            : { householdId: user.householdId, user: session.user.id },
+        )
+        .sort(isAdmin ? { type: 1, deadline: 1 } : { deadline: 1 })
         .toArray(),
-      db
-        .collection("rating_requests")
-        .find({ householdId: user.householdId, status: "pending" })
-        .sort({ createdAt: 1 })
-        .toArray(),
+      isAdmin
+        ? db
+            .collection("rating_requests")
+            .find({ householdId: user.householdId, status: "pending" })
+            .sort({ createdAt: 1 })
+            .toArray()
+        : [],
+      participatesAsMember
+        ? db
+            .collection("rating_requests")
+            .find({
+              householdId: user.householdId,
+              reviewerUserId: session.user.id,
+            })
+            .sort({ createdAt: -1 })
+            .limit(5)
+            .toArray()
+        : [],
     ]);
-  } else {
-    chores = await db
-      .collection("chores")
-      .find({ householdId: user.householdId, user: session.user.id })
-      .sort({ deadline: 1 })
-      .toArray();
-  }
 
   return (
     <>
@@ -121,12 +132,20 @@ export default async function MyPage({ searchParams }) {
               participatesAsMember={participatesAsMember}
             />
             {participatesAsMember ? (
-              <PersonalChores
-                chores={chores.filter(
-                  (chore) => chore.user === session.user.id,
-                )}
-                feedbackMessage={completionFeedbackMessage}
-              />
+              <>
+                <PersonalChores
+                  chores={chores.filter(
+                    (chore) => chore.user === session.user.id,
+                  )}
+                  feedbackMessage={completionFeedbackMessage}
+                />
+                <RatingRequests
+                  currentUserId={session.user.id}
+                  feedbackMessage={ratingRequestFeedbackMessage}
+                  members={members}
+                  requests={submittedRatingRequests}
+                />
+              </>
             ) : null}
             <AdminChoreManagement
               chores={chores}
@@ -144,10 +163,18 @@ export default async function MyPage({ searchParams }) {
             />
           </>
         ) : (
-          <PersonalChores
-            chores={chores}
-            feedbackMessage={completionFeedbackMessage}
-          />
+          <>
+            <PersonalChores
+              chores={chores}
+              feedbackMessage={completionFeedbackMessage}
+            />
+            <RatingRequests
+              currentUserId={session.user.id}
+              feedbackMessage={ratingRequestFeedbackMessage}
+              members={members}
+              requests={submittedRatingRequests}
+            />
+          </>
         )}
       </main>
     </>
