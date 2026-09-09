@@ -272,6 +272,7 @@ async function createSeedData() {
             type: "weekly",
             deadline: new Date("2026-09-13T23:59:59.999Z"),
             imageurl: "https://example.com/mock-uploads/recycling-complete.jpg",
+            submittedAt: new Date("2026-09-08T02:45:00.000Z"),
         },
         {
             _id: ids.chores.bathroom,
@@ -282,6 +283,11 @@ async function createSeedData() {
             type: "monthly",
             deadline: new Date("2026-09-30T23:59:59.999Z"),
             imageurl: "https://example.com/mock-uploads/bathroom-complete.jpg",
+            submittedAt: new Date("2026-09-01T02:00:00.000Z"),
+            completionRating: 9,
+            completionReviewMessage: "Excellent work. The bathroom was thoroughly cleaned.",
+            reviewedAt: new Date("2026-09-01T04:00:00.000Z"),
+            reviewedBy: minseoId,
         },
         {
             _id: ids.chores.supplies,
@@ -302,6 +308,11 @@ async function createSeedData() {
             type: "weekly",
             deadline: new Date("2026-09-06T23:59:59.999Z"),
             imageurl: "https://example.com/mock-uploads/living-room-complete.jpg",
+            submittedAt: new Date("2026-09-06T01:00:00.000Z"),
+            completionRating: 8,
+            completionReviewMessage: "The living room looks clean and organized.",
+            reviewedAt: new Date("2026-09-06T02:00:00.000Z"),
+            reviewedBy: minseoId,
         },
         {
             _id: ids.chores.refrigerator,
@@ -312,6 +323,7 @@ async function createSeedData() {
             type: "monthly",
             deadline: new Date("2026-09-30T23:59:59.999Z"),
             imageurl: "https://example.com/mock-uploads/refrigerator-complete.jpg",
+            submittedAt: new Date("2026-09-08T02:50:00.000Z"),
         },
         {
             _id: ids.chores.hallway,
@@ -332,6 +344,11 @@ async function createSeedData() {
             type: "monthly",
             deadline: new Date("2026-09-30T23:59:59.999Z"),
             imageurl: "https://example.com/mock-uploads/windows-complete.jpg",
+            submittedAt: new Date("2026-09-02T05:00:00.000Z"),
+            completionRating: 8,
+            completionReviewMessage: "The windows were cleaned well.",
+            reviewedAt: new Date("2026-09-02T06:00:00.000Z"),
+            reviewedBy: jordanId,
         },
     ];
 
@@ -473,6 +490,8 @@ async function createSeedData() {
             message: "Priya kept the shared bathroom in excellent condition this month.",
             status: "approved",
             createdAt: new Date("2026-09-01T05:00:00.000Z"),
+            reviewedAt: new Date("2026-09-01T06:00:00.000Z"),
+            reviewedBy: minseoId,
         },
         {
             _id: ids.ratingRequests.priyaRatesAlex,
@@ -483,6 +502,8 @@ async function createSeedData() {
             message: "Several dishes were left in the sink overnight.",
             status: "declined",
             createdAt: new Date("2026-08-25T12:00:00.000Z"),
+            reviewedAt: new Date("2026-08-25T14:00:00.000Z"),
+            reviewedBy: minseoId,
         },
         {
             _id: ids.ratingRequests.alexRatesPriya,
@@ -493,6 +514,8 @@ async function createSeedData() {
             message: "Priya coordinated the plumber visit and kept everyone informed.",
             status: "approved",
             createdAt: new Date("2026-08-30T03:30:00.000Z"),
+            reviewedAt: new Date("2026-08-30T05:00:00.000Z"),
+            reviewedBy: minseoId,
         },
         {
             _id: ids.ratingRequests.caseyRatesJordan,
@@ -513,6 +536,8 @@ async function createSeedData() {
             message: "Casey consistently keeps the entryway organized.",
             status: "approved",
             createdAt: new Date("2026-08-29T02:00:00.000Z"),
+            reviewedAt: new Date("2026-08-29T04:00:00.000Z"),
+            reviewedBy: jordanId,
         },
     ];
 

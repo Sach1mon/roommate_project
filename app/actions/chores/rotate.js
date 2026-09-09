@@ -146,6 +146,14 @@ export async function rotateChoreAssignmentsAction(formData) {
             status: "pending",
             user: memberIds[nextMemberIndex],
           },
+          $unset: {
+            completionRating: "",
+            completionReviewMessage: "",
+            declineReason: "",
+            reviewedAt: "",
+            reviewedBy: "",
+            submittedAt: "",
+          },
         },
       },
     };
@@ -175,6 +183,15 @@ export async function rotateChoreAssignmentsAction(formData) {
     redirectToChoreManagement(
       "The assignments could not be rotated. Try again.",
     );
+  }
+
+  try {
+    await db.collection("chore_images").deleteMany({
+      householdId,
+      choreId: { $in: chores.map((chore) => chore._id.toHexString()) },
+    });
+  } catch (error) {
+    console.error("Previous chore images could not be removed.", error);
   }
 
   refreshChorePages();

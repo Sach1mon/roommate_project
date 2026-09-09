@@ -5,97 +5,15 @@ import { connection } from "next/server";
 import Header from "@/components/header.js";
 import { requireCurrentUser } from "@/lib/current-user.js";
 import { db } from "@/lib/db.js";
-import {
-  formatDate,
-  getChoreStatusLabel,
-  getMemberName,
-} from "@/lib/utils/display.js";
 
 import AdminChoreManagement from "./admin-chore-management.js";
 import AdminParticipation from "./admin-participation.js";
+import AdminReviews from "./admin-reviews.js";
+import PersonalChores from "./personal-chores.js";
 
 export const metadata = {
   title: "My Page | Roommate",
 };
-
-function PersonalChores({ chores }) {
-  return (
-    <section>
-      <h2>My chores</h2>
-
-      {chores.length ? (
-        <ul>
-          {chores.map((chore) => (
-            <li key={chore._id.toHexString()}>
-              <strong>{chore.description}</strong>
-              <br />
-              {chore.type === "weekly" ? "Weekly" : "Monthly"}
-              {" — "}
-              {getChoreStatusLabel(chore.status)}
-              {" — Due "}
-              {formatDate(chore.deadline)}
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <p>You do not have any assigned chores.</p>
-      )}
-    </section>
-  );
-}
-
-function AdminReviews({ members, pendingChores, pendingRatingRequests }) {
-  return (
-    <>
-      <section>
-        <h2>Chores awaiting review</h2>
-
-        {pendingChores.length ? (
-          <ul>
-            {pendingChores.map((chore) => (
-              <li key={chore._id.toHexString()}>
-                <strong>{chore.description}</strong>
-                <br />
-                Submitted by {getMemberName(members, chore.user)}
-                {" — Due "}
-                {formatDate(chore.deadline)}
-                {chore.imageurl ? (
-                  <>
-                    {" — "}
-                    <a href={chore.imageurl}>View submitted image</a>
-                  </>
-                ) : null}
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p>No chore completions are awaiting review.</p>
-        )}
-      </section>
-
-      <section>
-        <h2>Rating requests awaiting review</h2>
-
-        {pendingRatingRequests.length ? (
-          <ul>
-            {pendingRatingRequests.map((request) => (
-              <li key={request._id.toHexString()}>
-                <strong>
-                  {getMemberName(members, request.reviewerUserId)} rated{" "}
-                  {getMemberName(members, request.ratedUser)} {request.rating}/10
-                </strong>
-                <p>{request.message}</p>
-                <small>Submitted on {formatDate(request.createdAt)}</small>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p>No rating requests are awaiting review.</p>
-        )}
-      </section>
-    </>
-  );
-}
 
 export default async function MyPage({ searchParams }) {
   await connection();
@@ -117,22 +35,22 @@ export default async function MyPage({ searchParams }) {
 
   const isAdmin = user.role === "admin";
   const participatesAsMember = user.participatesAsMember !== false;
+  const query = await searchParams;
   let chores;
   let members = [];
   let pendingRatingRequests = [];
-  let choreFeedbackMessage = "";
-  let participationFeedbackMessage = "";
+  const completionFeedbackMessage =
+    typeof query?.completionMessage === "string" ? query.completionMessage : "";
+  const choreFeedbackMessage =
+    typeof query?.choreMessage === "string" ? query.choreMessage : "";
+  const participationFeedbackMessage =
+    typeof query?.participationMessage === "string"
+      ? query.participationMessage
+      : "";
+  const reviewFeedbackMessage =
+    typeof query?.reviewMessage === "string" ? query.reviewMessage : "";
 
   if (isAdmin) {
-    const query = await searchParams;
-
-    choreFeedbackMessage =
-      typeof query?.choreMessage === "string" ? query.choreMessage : "";
-    participationFeedbackMessage =
-      typeof query?.participationMessage === "string"
-        ? query.participationMessage
-        : "";
-
     [members, chores, pendingRatingRequests] = await Promise.all([
       db
         .collection("user")
@@ -207,6 +125,7 @@ export default async function MyPage({ searchParams }) {
                 chores={chores.filter(
                   (chore) => chore.user === session.user.id,
                 )}
+                feedbackMessage={completionFeedbackMessage}
               />
             ) : null}
             <AdminChoreManagement
@@ -216,6 +135,7 @@ export default async function MyPage({ searchParams }) {
               members={members}
             />
             <AdminReviews
+              feedbackMessage={reviewFeedbackMessage}
               members={members}
               pendingChores={chores.filter(
                 (chore) => chore.status === "pending_review",
@@ -224,7 +144,10 @@ export default async function MyPage({ searchParams }) {
             />
           </>
         ) : (
-          <PersonalChores chores={chores} />
+          <PersonalChores
+            chores={chores}
+            feedbackMessage={completionFeedbackMessage}
+          />
         )}
       </main>
     </>

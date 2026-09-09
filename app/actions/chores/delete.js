@@ -46,6 +46,12 @@ export async function deleteChoreAction(formData) {
     redirectToChoreManagement("The chore changed before it could be deleted.");
   }
 
+  try {
+    await db.collection("chore_images").deleteMany({ householdId, choreId });
+  } catch (error) {
+    console.error("The deleted chore's stored images could not be removed.", error);
+  }
+
   refreshChorePages();
   redirectToChoreManagement("Chore deleted.");
 }
