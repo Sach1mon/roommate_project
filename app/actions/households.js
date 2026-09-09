@@ -30,6 +30,10 @@ export async function createHouseholdAction(previousState, formData) {
   const householdResult = await households.insertOne({
     name,
     rules: "",
+    choreAssignmentsRotatedAt: {
+      weekly: null,
+      monthly: null,
+    },
   });
   const householdId = householdResult.insertedId.toHexString();
   const userResult = await users.updateOne(

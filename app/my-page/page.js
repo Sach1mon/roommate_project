@@ -11,6 +11,8 @@ import {
   getMemberName,
 } from "@/lib/utils/display.js";
 
+import AdminChoreManagement from "./admin-chore-management.js";
+
 export const metadata = {
   title: "My Page | Roommate",
 };
@@ -94,7 +96,7 @@ function AdminReviews({ members, pendingChores, pendingRatingRequests }) {
   );
 }
 
-export default async function MyPage() {
+export default async function MyPage({ searchParams }) {
   await connection();
 
   const { session, user } = await requireCurrentUser();
@@ -105,7 +107,7 @@ export default async function MyPage() {
 
   const household = await db.collection("households").findOne(
     { _id: new ObjectId(user.householdId) },
-    { projection: { _id: 1 } },
+    { projection: { choreAssignmentsRotatedAt: 1 } },
   );
 
   if (!household) {
@@ -116,21 +118,27 @@ export default async function MyPage() {
   let chores;
   let members = [];
   let pendingRatingRequests = [];
+  let feedbackMessage = "";
 
   if (isAdmin) {
+    const query = await searchParams;
+
+    feedbackMessage =
+      typeof query?.choreMessage === "string" ? query.choreMessage : "";
+
     [members, chores, pendingRatingRequests] = await Promise.all([
       db
         .collection("user")
         .find(
           { householdId: user.householdId },
-          { projection: { name: 1 } },
+          { projection: { name: 1, role: 1 } },
         )
         .sort({ name: 1 })
         .toArray(),
       db
         .collection("chores")
-        .find({ householdId: user.householdId, status: "pending_review" })
-        .sort({ deadline: 1 })
+        .find({ householdId: user.householdId })
+        .sort({ type: 1, deadline: 1 })
         .toArray(),
       db
         .collection("rating_requests")
@@ -167,11 +175,21 @@ export default async function MyPage() {
         </dl>
 
         {isAdmin ? (
-          <AdminReviews
-            members={members}
-            pendingChores={chores}
-            pendingRatingRequests={pendingRatingRequests}
-          />
+          <>
+            <AdminChoreManagement
+              chores={chores}
+              feedbackMessage={feedbackMessage}
+              household={household}
+              members={members}
+            />
+            <AdminReviews
+              members={members}
+              pendingChores={chores.filter(
+                (chore) => chore.status === "pending_review",
+              )}
+              pendingRatingRequests={pendingRatingRequests}
+            />
+          </>
         ) : (
           <PersonalChores chores={chores} />
         )}
