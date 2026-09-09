@@ -3,7 +3,7 @@
 import { ObjectId } from "mongodb";
 import { redirect } from "next/navigation";
 
-import { getSession } from "@/lib/auth.js";
+import { requireCurrentUser } from "@/lib/current-user.js";
 import { db } from "@/lib/db.js";
 
 function readFormValue(formData, fieldName) {
@@ -12,29 +12,8 @@ function readFormValue(formData, fieldName) {
   return typeof value === "string" ? value.trim() : "";
 }
 
-async function getCurrentUser() {
-  const session = await getSession();
-
-  if (!session || !ObjectId.isValid(session.user.id)) {
-    redirect("/");
-  }
-
-  const objectId = new ObjectId(session.user.id);
-  const user = await db.collection("user").findOne({ _id: objectId });
-
-  if (!user) {
-    redirect("/");
-  }
-
-  return {
-    id: session.user.id,
-    objectId,
-    user,
-  };
-}
-
 export async function createHouseholdAction(previousState, formData) {
-  const currentUser = await getCurrentUser();
+  const currentUser = await requireCurrentUser();
 
   if (currentUser.user.householdId) {
     redirect("/dashboard");
@@ -51,16 +30,21 @@ export async function createHouseholdAction(previousState, formData) {
   const householdResult = await households.insertOne({
     name,
     rules: "",
+    choreAssignmentsRotatedAt: {
+      weekly: null,
+      monthly: null,
+    },
   });
   const householdId = householdResult.insertedId.toHexString();
   const userResult = await users.updateOne(
     {
-      _id: currentUser.objectId,
+      _id: currentUser.userObjectId,
       householdId: null,
     },
     {
       $set: {
         householdId,
+        participatesAsMember: true,
         rating:
           typeof currentUser.user.rating === "number"
             ? currentUser.user.rating
@@ -81,7 +65,7 @@ export async function createHouseholdAction(previousState, formData) {
 }
 
 export async function joinHouseholdAction(previousState, formData) {
-  const currentUser = await getCurrentUser();
+  const currentUser = await requireCurrentUser();
 
   if (currentUser.user.householdId) {
     redirect("/dashboard");
@@ -107,12 +91,13 @@ export async function joinHouseholdAction(previousState, formData) {
 
   const userResult = await users.updateOne(
     {
-      _id: currentUser.objectId,
+      _id: currentUser.userObjectId,
       householdId: null,
     },
     {
       $set: {
         householdId,
+        participatesAsMember: true,
         rating:
           typeof currentUser.user.rating === "number"
             ? currentUser.user.rating

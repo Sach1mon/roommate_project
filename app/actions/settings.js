@@ -1,32 +1,30 @@
 "use server";
 
-import { ObjectId } from "mongodb";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 
-import { auth, getSession } from "@/lib/auth.js";
+import { auth } from "@/lib/auth.js";
+import { requireCurrentUser } from "@/lib/current-user.js";
+import { db } from "@/lib/db.js";
 
-function readFormValue(formData, fieldName) {
+function readTextValue(formData, fieldName) {
   const value = formData.get(fieldName);
 
   return typeof value === "string" ? value.trim() : "";
 }
 
-async function requireSession() {
-  const session = await getSession();
+function readPasswordValue(formData, fieldName) {
+  const value = formData.get(fieldName);
 
-  if (!session || !ObjectId.isValid(session.user.id)) {
-    redirect("/");
-  }
-
-  return session;
+  return typeof value === "string" ? value : "";
 }
 
 export async function updateEmailAction(formData) {
-  const session = await requireSession();
-  const email = readFormValue(formData, "email").toLowerCase();
+  const { session, userObjectId } = await requireCurrentUser();
+  const email = readTextValue(formData, "email").toLowerCase();
+  const validEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 
-  if (!email || !email.includes("@")) {
+  if (!validEmail) {
     redirect("/settings?account=email-invalid");
   }
 
@@ -47,17 +45,30 @@ export async function updateEmailAction(formData) {
     redirect("/settings?account=email-error");
   }
 
+  const updatedUser = await db.collection("user").findOne(
+    { _id: userObjectId },
+    { projection: { email: 1 } },
+  );
+
+  if (updatedUser?.email !== email) {
+    redirect("/settings?account=email-unavailable");
+  }
+
   redirect("/settings?account=email-updated");
 }
 
 export async function updatePasswordAction(formData) {
-  await requireSession();
+  await requireCurrentUser();
 
-  const currentPassword = readFormValue(formData, "currentPassword");
-  const newPassword = readFormValue(formData, "newPassword");
-  const confirmPassword = readFormValue(formData, "confirmPassword");
+  const currentPassword = readPasswordValue(formData, "currentPassword");
+  const newPassword = readPasswordValue(formData, "newPassword");
+  const confirmPassword = readPasswordValue(formData, "confirmPassword");
 
-  if (!currentPassword || !newPassword || newPassword !== confirmPassword) {
+  if (
+    !currentPassword ||
+    newPassword.length < 8 ||
+    newPassword !== confirmPassword
+  ) {
     redirect("/settings?account=password-invalid");
   }
 

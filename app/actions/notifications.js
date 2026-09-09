@@ -1,34 +1,18 @@
 "use server";
 
 import { ObjectId } from "mongodb";
+import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 
-import { getSession } from "@/lib/auth.js";
+import { requireCurrentUser } from "@/lib/current-user.js";
+import { db } from "@/lib/db.js";
 import {
   getNotificationSettings,
-  getVisibleNotificationSettings,
-} from "@/lib/notifications.js";
-import { db } from "@/lib/db.js";
-
-async function getCurrentUser() {
-  const session = await getSession();
-
-  if (!session || !ObjectId.isValid(session.user.id)) {
-    redirect("/");
-  }
-
-  const userId = new ObjectId(session.user.id);
-  const user = await db.collection("user").findOne({ _id: userId });
-
-  if (!user) {
-    redirect("/");
-  }
-
-  return { user, userId };
-}
+  getVisibleNotificationSettingGroups,
+} from "@/lib/utils/notification-settings.js";
 
 export async function markNotificationReadAction(formData) {
-  const { userId } = await getCurrentUser();
+  const { userObjectId } = await requireCurrentUser();
   const notificationId = formData.get("notificationId");
 
   if (typeof notificationId !== "string" || !ObjectId.isValid(notificationId)) {
@@ -38,7 +22,7 @@ export async function markNotificationReadAction(formData) {
   await db.collection("notifications").updateOne(
     {
       _id: new ObjectId(notificationId),
-      userId: userId.toHexString(),
+      userId: userObjectId.toHexString(),
     },
     {
       $set: {
@@ -46,19 +30,22 @@ export async function markNotificationReadAction(formData) {
       },
     },
   );
+
+  refresh();
 }
 
 export async function updateNotificationSettingsAction(formData) {
-  const { user, userId } = await getCurrentUser();
+  const { user, userObjectId } = await requireCurrentUser();
   const updatedSettings = getNotificationSettings(user.notificationSettings);
-  const visibleSettings = getVisibleNotificationSettings(user.role);
+  const settingGroups = getVisibleNotificationSettingGroups(user);
+  const visibleSettings = Object.values(settingGroups).flat();
 
   for (const setting of visibleSettings) {
     updatedSettings[setting.key] = formData.get(setting.key) === "on";
   }
 
   await db.collection("user").updateOne(
-    { _id: userId },
+    { _id: userObjectId },
     {
       $set: {
         notificationSettings: updatedSettings,

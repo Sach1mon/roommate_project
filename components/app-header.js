@@ -1,25 +1,32 @@
 import Header from "@/components/header.js";
-import { isNotificationEnabled } from "@/lib/notifications.js";
 import { db } from "@/lib/db.js";
+import { getDisabledNotificationTypes } from "@/lib/utils/notification-settings.js";
 
-export default async function AppHeader({ activePage, user }) {
-  const notifications = await db
-    .collection("notifications")
-    .find({ userId: user._id.toHexString() })
-    .sort({ createdAt: -1 })
-    .limit(20)
-    .toArray();
-  const visibleNotifications = notifications.filter((notification) =>
-    isNotificationEnabled(notification.type, user.notificationSettings),
+export default async function AppHeader({ currentPage, user }) {
+  const disabledTypes = getDisabledNotificationTypes(
+    user.notificationSettings,
   );
-  const unreadCount = visibleNotifications.filter(
-    (notification) => !notification.read,
-  ).length;
+  const notificationFilter = {
+    userId: user._id.toHexString(),
+    ...(disabledTypes.length ? { type: { $nin: disabledTypes } } : {}),
+  };
+  const [notifications, unreadCount] = await Promise.all([
+    db
+      .collection("notifications")
+      .find(notificationFilter)
+      .sort({ createdAt: -1 })
+      .limit(20)
+      .toArray(),
+    db.collection("notifications").countDocuments({
+      ...notificationFilter,
+      read: false,
+    }),
+  ]);
 
   return (
     <Header
-      activePage={activePage}
-      notifications={visibleNotifications.map((notification) => ({
+      currentPage={currentPage}
+      notifications={notifications.map((notification) => ({
         id: notification._id.toHexString(),
         message: notification.message,
         createdAt: notification.createdAt.toISOString(),
