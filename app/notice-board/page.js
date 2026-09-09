@@ -3,7 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
 
-import Header from "@/components/header.js";
+import AppHeader from "@/components/app-header.js";
 import { requireCurrentUser } from "@/lib/current-user.js";
 import { db } from "@/lib/db.js";
 import { formatDate, getMemberName } from "@/lib/utils/display.js";
@@ -61,7 +61,7 @@ export default async function NoticeBoardPage({ searchParams }) {
 
   return (
     <>
-      <Header currentPage="notice-board" userName={user.name} />
+      <AppHeader currentPage="notice-board" user={user} />
 
       <main>
         <h1>Notice Board</h1>

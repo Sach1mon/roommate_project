@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import { signOutAction } from "@/app/actions/auth.js";
+import { markNotificationReadAction } from "@/app/actions/notifications.js";
 
 const navigationLinks = [
   { href: "/dashboard", label: "Dashboard", page: "dashboard" },
@@ -12,7 +13,19 @@ const navigationLinks = [
   },
 ];
 
-export default function Header({ currentPage, userName }) {
+function notificationTime(createdAt) {
+  return new Intl.DateTimeFormat("en", {
+    dateStyle: "medium",
+    timeStyle: "short",
+  }).format(new Date(createdAt));
+}
+
+export default function Header({
+  currentPage,
+  notifications = [],
+  unreadCount = 0,
+  userName,
+}) {
   return (
     <header>
       <nav aria-label="Primary navigation">
@@ -29,11 +42,49 @@ export default function Header({ currentPage, userName }) {
         ))}
       </nav>
 
-      <p>Signed in as {userName}</p>
+      <nav aria-label="Account navigation">
+        <details>
+          <summary>
+            Notifications{unreadCount ? ` (${unreadCount})` : ""}
+          </summary>
 
-      <form action={signOutAction}>
-        <button type="submit">Log out</button>
-      </form>
+          <section aria-label="Notifications">
+            <h2>Notifications</h2>
+            {notifications.length ? (
+              <ul>
+                {notifications.map((notification) => (
+                  <li key={notification.id}>
+                    <p>{notification.message}</p>
+                    <small>{notificationTime(notification.createdAt)}</small>
+                    {!notification.read ? (
+                      <form action={markNotificationReadAction}>
+                        <input
+                          name="notificationId"
+                          type="hidden"
+                          value={notification.id}
+                        />
+                        <button type="submit">Mark as read</button>
+                      </form>
+                    ) : null}
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p>You have no notifications.</p>
+            )}
+          </section>
+        </details>
+
+        <details>
+          <summary>{userName}</summary>
+          <p>
+            <Link href="/settings">Settings</Link>
+          </p>
+          <form action={signOutAction}>
+            <button type="submit">Log out</button>
+          </form>
+        </details>
+      </nav>
     </header>
   );
 }

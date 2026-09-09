@@ -2,7 +2,7 @@ import { ObjectId } from "mongodb";
 import Link from "next/link";
 import { connection } from "next/server";
 
-import Header from "@/components/header.js";
+import AppHeader from "@/components/app-header.js";
 import { requireCurrentUser } from "@/lib/current-user.js";
 import { db } from "@/lib/db.js";
 import {
@@ -108,7 +108,7 @@ export default async function DashboardPage() {
 
   return (
     <>
-      <Header currentPage="dashboard" userName={user.name} />
+      <AppHeader currentPage="dashboard" user={user} />
 
       <main>
         <h1>Welcome, {session.user.name}</h1>

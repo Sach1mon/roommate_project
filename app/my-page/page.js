@@ -2,7 +2,7 @@ import { ObjectId } from "mongodb";
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
 
-import Header from "@/components/header.js";
+import AppHeader from "@/components/app-header.js";
 import { requireCurrentUser } from "@/lib/current-user.js";
 import { db } from "@/lib/db.js";
 
@@ -83,7 +83,7 @@ export default async function MyPage({ searchParams }) {
 
   return (
     <>
-      <Header currentPage="my-page" userName={user.name} />
+      <AppHeader currentPage="my-page" user={user} />
 
       <main>
         <h1>{isAdmin ? "Admin page" : "My Page"}</h1>
