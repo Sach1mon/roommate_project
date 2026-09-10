@@ -1,8 +1,11 @@
 import Header from "@/components/header.js";
 import { db } from "@/lib/db.js";
+import { ensureScheduledNotifications } from "@/lib/notification-reminders.js";
 import { getDisabledNotificationTypes } from "@/lib/utils/notification-settings.js";
 
 export default async function AppHeader({ currentPage, user }) {
+  await ensureScheduledNotifications(user);
+
   const disabledTypes = getDisabledNotificationTypes(
     user.notificationSettings,
   );
