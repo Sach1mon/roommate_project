@@ -8,21 +8,7 @@ import {
 } from "@/app/actions/chores/shared.js";
 import { requireHouseholdAdmin } from "@/lib/current-user.js";
 import { db } from "@/lib/db.js";
-
-function getPeriodStart(choreType, date) {
-  const periodStart = new Date(date);
-
-  periodStart.setUTCHours(0, 0, 0, 0);
-
-  if (choreType === "weekly") {
-    const daysSinceMonday = (periodStart.getUTCDay() + 6) % 7;
-    periodStart.setUTCDate(periodStart.getUTCDate() - daysSinceMonday);
-  } else {
-    periodStart.setUTCDate(1);
-  }
-
-  return periodStart;
-}
+import { getChorePeriodStart } from "@/lib/utils/chore-schedule.js";
 
 function advanceDeadline(currentDeadline, choreType, now) {
   const deadline =
@@ -92,7 +78,7 @@ export async function rotateChoreAssignmentsAction(formData) {
   }
 
   const now = new Date();
-  const periodStart = getPeriodStart(choreType, now);
+  const periodStart = getChorePeriodStart(choreType, now);
   const rotationField = `choreAssignmentsRotatedAt.${choreType}`;
   const lastRotation = household.choreAssignmentsRotatedAt?.[choreType];
 
