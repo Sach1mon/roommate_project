@@ -2,6 +2,7 @@ import { ObjectId } from "mongodb";
 import Link from "next/link";
 import { connection } from "next/server";
 
+import { updateHouseholdRulesAction } from "@/app/actions/household-rules.js";
 import AppHeader from "@/components/app-header.js";
 import { requireCurrentUser } from "@/lib/current-user.js";
 import { db } from "@/lib/db.js";
@@ -15,6 +16,14 @@ import HouseholdSetup from "./household-setup.js";
 
 export const metadata = {
   title: "Dashboard | Roommate",
+};
+
+const houseRulesMessages = {
+  error: "The house rules could not be updated. Try again.",
+  invalid: "Enter valid house rules.",
+  "too-long": "House rules must be 2,000 characters or fewer.",
+  unchanged: "The house rules are already up to date.",
+  updated: "House rules updated.",
 };
 
 function ChoreList({ chores, emptyMessage, members }) {
@@ -39,10 +48,17 @@ function ChoreList({ chores, emptyMessage, members }) {
   );
 }
 
-export default async function DashboardPage() {
+export default async function DashboardPage({ searchParams }) {
   await connection();
 
   const { session, user } = await requireCurrentUser();
+  const query = await searchParams;
+  const houseRulesResult =
+    typeof query?.rules === "string" ? query.rules : "";
+  const houseRulesMessage = houseRulesMessages[houseRulesResult] || "";
+  const houseRulesUpdateFailed = ["error", "invalid", "too-long"].includes(
+    houseRulesResult,
+  );
   const hasValidHouseholdId =
     user.householdId && ObjectId.isValid(user.householdId);
   const household = hasValidHouseholdId
@@ -136,8 +152,36 @@ export default async function DashboardPage() {
                 <dd>{participatingMemberCount}</dd>
               </dl>
 
-              <h3>House rules</h3>
+              <h3 id="house-rules">House rules</h3>
               <p>{household.rules || "No house rules have been added yet."}</p>
+              {houseRulesMessage ? (
+                <p aria-live="polite">{houseRulesMessage}</p>
+              ) : null}
+
+              {user.role === "admin" ? (
+                <details open={houseRulesUpdateFailed}>
+                  <summary>Edit house rules</summary>
+                  <form action={updateHouseholdRulesAction}>
+                    <p>
+                      <label htmlFor="household-rules">House rules</label>
+                      <textarea
+                        defaultValue={household.rules || ""}
+                        id="household-rules"
+                        maxLength={2000}
+                        name="rules"
+                        rows={6}
+                      />
+                    </p>
+                    <p>
+                      <small>
+                        Enter up to 2,000 characters, or leave this empty to
+                        remove the current rules.
+                      </small>
+                    </p>
+                    <button type="submit">Save house rules</button>
+                  </form>
+                </details>
+              ) : null}
             </section>
 
             <section>
