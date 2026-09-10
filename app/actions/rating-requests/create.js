@@ -66,7 +66,7 @@ export async function createRatingRequestAction(formData) {
 
   if (result.status === "cooldown") {
     redirectToRatingRequests(
-      "You can submit one roommate review every seven days.",
+      "You can review each roommate once every seven days.",
     );
   }
 

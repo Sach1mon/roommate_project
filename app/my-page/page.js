@@ -5,6 +5,7 @@ import { connection } from "next/server";
 import AppHeader from "@/components/app-header.js";
 import { requireCurrentUser } from "@/lib/current-user.js";
 import { db } from "@/lib/db.js";
+import { RATING_REQUEST_COOLDOWN_MILLISECONDS } from "@/lib/utils/rating-request.js";
 
 import AdminChoreManagement from "./admin-chore-management.js";
 import AdminParticipation from "./admin-participation.js";
@@ -51,8 +52,13 @@ export default async function MyPage({ searchParams }) {
     typeof query?.ratingRequestMessage === "string"
       ? query.ratingRequestMessage
       : "";
-  const [members, chores, pendingRatingRequests, submittedRatingRequests] =
-    await Promise.all([
+  const [
+    members,
+    chores,
+    pendingRatingRequests,
+    submittedRatingRequests,
+    activeRatingRequestCooldowns,
+  ] = await Promise.all([
       db
         .collection("user")
         .find(
@@ -88,6 +94,30 @@ export default async function MyPage({ searchParams }) {
             })
             .sort({ createdAt: -1 })
             .limit(5)
+            .toArray()
+        : [],
+      participatesAsMember
+        ? db
+            .collection("rating_requests")
+            .find(
+              {
+                householdId: user.householdId,
+                reviewerUserId: session.user.id,
+                $expr: {
+                  $gt: [
+                    "$createdAt",
+                    {
+                      $subtract: [
+                        "$$NOW",
+                        RATING_REQUEST_COOLDOWN_MILLISECONDS,
+                      ],
+                    },
+                  ],
+                },
+              },
+              { projection: { createdAt: 1, ratedUser: 1 } },
+            )
+            .sort({ createdAt: -1 })
             .toArray()
         : [],
     ]);
@@ -140,6 +170,7 @@ export default async function MyPage({ searchParams }) {
                   feedbackMessage={completionFeedbackMessage}
                 />
                 <RatingRequests
+                  activeCooldowns={activeRatingRequestCooldowns}
                   currentUserId={session.user.id}
                   feedbackMessage={ratingRequestFeedbackMessage}
                   members={members}
@@ -169,6 +200,7 @@ export default async function MyPage({ searchParams }) {
               feedbackMessage={completionFeedbackMessage}
             />
             <RatingRequests
+              activeCooldowns={activeRatingRequestCooldowns}
               currentUserId={session.user.id}
               feedbackMessage={ratingRequestFeedbackMessage}
               members={members}

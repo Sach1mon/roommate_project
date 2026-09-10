@@ -12,6 +12,7 @@ const statusLabels = {
 };
 
 export default function RatingRequests({
+  activeCooldowns,
   currentUserId,
   feedbackMessage,
   members,
@@ -22,23 +23,39 @@ export default function RatingRequests({
       member._id.toHexString() !== currentUserId &&
       member.participatesAsMember !== false,
   );
-  const latestRequest = requests[0];
-  const nextRequestDate = latestRequest
-    ? getNextRatingRequestDate(latestRequest.createdAt)
-    : null;
-  const canSubmit = canSubmitRatingRequest(latestRequest?.createdAt);
+  const currentTime = new Date();
+  const cooldownsByTarget = new Map();
+
+  for (const request of activeCooldowns) {
+    if (
+      !cooldownsByTarget.has(request.ratedUser) &&
+      !canSubmitRatingRequest(request.createdAt, currentTime)
+    ) {
+      cooldownsByTarget.set(request.ratedUser, request);
+    }
+  }
+
+  const availableRatingTargets = ratingTargets.filter(
+    (member) => !cooldownsByTarget.has(member._id.toHexString()),
+  );
+  const nextAvailableDate = ratingTargets
+    .map((member) => cooldownsByTarget.get(member._id.toHexString()))
+    .filter(Boolean)
+    .map((request) => getNextRatingRequestDate(request.createdAt))
+    .filter(Boolean)
+    .sort((firstDate, secondDate) => firstDate - secondDate)[0];
 
   return (
     <section id="rating-requests">
       <h2>Roommate reviews</h2>
       <p>
-        Submit one review every seven days. An administrator must approve it
-        before it changes a roommate&apos;s rating.
+        Submit one review for each roommate every seven days. An administrator
+        must approve it before it changes a roommate&apos;s rating.
       </p>
 
       {feedbackMessage ? <p role="status">{feedbackMessage}</p> : null}
 
-      {canSubmit && ratingTargets.length ? (
+      {availableRatingTargets.length ? (
         <form action={createRatingRequestAction}>
           <p>
             <label htmlFor="rated-user">Roommate</label>
@@ -46,15 +63,27 @@ export default function RatingRequests({
               <option disabled value="">
                 Choose a roommate
               </option>
-              {ratingTargets.map((member) => (
-                <option
-                  key={member._id.toHexString()}
-                  value={member._id.toHexString()}
-                >
-                  {member.name}
-                  {member.role === "admin" ? " (Admin)" : ""}
-                </option>
-              ))}
+              {ratingTargets.map((member) => {
+                const memberId = member._id.toHexString();
+                const cooldownRequest = cooldownsByTarget.get(memberId);
+                const availableAt = cooldownRequest
+                  ? getNextRatingRequestDate(cooldownRequest.createdAt)
+                  : null;
+
+                return (
+                  <option
+                    disabled={Boolean(cooldownRequest)}
+                    key={memberId}
+                    value={memberId}
+                  >
+                    {member.name}
+                    {member.role === "admin" ? " (Admin)" : ""}
+                    {availableAt
+                      ? ` — available ${formatDate(availableAt)}`
+                      : ""}
+                  </option>
+                );
+              })}
             </select>
           </p>
 
@@ -88,8 +117,11 @@ export default function RatingRequests({
         <p>No other participating household member is available to review.</p>
       ) : (
         <p>
-          You can submit another review
-          {nextRequestDate ? ` on ${formatDate(nextRequestDate)}` : " later"}.
+          You can review another roommate
+          {nextAvailableDate
+            ? ` on ${formatDate(nextAvailableDate)}`
+            : " after the seven-day cooldown"}
+          .
         </p>
       )}
 
