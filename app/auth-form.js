@@ -24,6 +24,25 @@ function SignUpForm({ action, isPending, state }) {
       </p>
 
       <p>
+        <label htmlFor="sign-up-username">Username</label>
+        <input
+          aria-describedby="sign-up-username-help"
+          autoComplete="username"
+          id="sign-up-username"
+          maxLength={64}
+          name="username"
+          pattern="[A-Za-z0-9](?:[A-Za-z0-9._+\-]{0,62}[A-Za-z0-9])?"
+          required
+          size={32}
+          type="text"
+        />
+        <br />
+        <small id="sign-up-username-help">
+          Other household members can mention you with this username.
+        </small>
+      </p>
+
+      <p>
         <label htmlFor="sign-up-email">Email</label>
         <input
           autoComplete="email"

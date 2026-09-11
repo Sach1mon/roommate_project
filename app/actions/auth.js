@@ -5,6 +5,10 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 
 import { auth, getSession } from "@/lib/auth.js";
+import {
+  isValidUsername,
+  normalizeUsername,
+} from "@/lib/utils/mentions.js";
 
 function readFormValue(formData, fieldName) {
   const value = formData.get(fieldName);
@@ -27,12 +31,22 @@ function authFailure(error, fallbackMessage) {
 }
 
 export async function signUpAction(previousState, formData) {
+  const username = normalizeUsername(readFormValue(formData, "username"));
+
+  if (!isValidUsername(username)) {
+    return {
+      message:
+        "Choose a username using 1 to 64 letters, numbers, dots, underscores, plus signs, or hyphens.",
+    };
+  }
+
   try {
     await auth.api.signUpEmail({
       body: {
         email: readFormValue(formData, "email").trim().toLowerCase(),
         name: readFormValue(formData, "name").trim(),
         password: readFormValue(formData, "password"),
+        username,
       },
       headers: await headers(),
     });

@@ -16,8 +16,8 @@ import { applyRatingToUser } from "@/lib/user-ratings.js";
 export async function approveChoreCompletionAction(formData) {
   const { householdId, session } = await requireHouseholdAdmin();
   const choreId = formData.get("choreId");
-  const rating = readReviewRating(formData);
-  const message = readReviewMessage(formData);
+  let rating = readReviewRating(formData);
+  let message = readReviewMessage(formData);
 
   if (typeof choreId !== "string" || !ObjectId.isValid(choreId)) {
     redirectToAdminReviews("The chore completion could not be found.");
@@ -61,33 +61,41 @@ export async function approveChoreCompletionAction(formData) {
     redirectToAdminReviews("The assigned household member could not be found.");
   }
 
-  const reviewedAt = new Date();
-  const claim = await db.collection("chores").updateOne(
-    {
-      _id: choreObjectId,
-      householdId,
-      status: "pending_review",
-    },
-    {
-      $set: {
-        completionRating: rating,
-        completionReviewMessage: message,
-        reviewedAt,
-        reviewedBy: session.user.id,
-        status: "completed",
-      },
-      $unset: { declineReason: "" },
-    },
-  );
+  let approvalEventId = chore.approvalEventId;
 
-  if (claim.modifiedCount !== 1) {
-    redirectToAdminReviews("This chore completion was already reviewed.");
+  if (approvalEventId) {
+    rating = chore.completionRating;
+    message = chore.completionReviewMessage;
+  } else {
+    approvalEventId = `chore-review:${choreId}:${new ObjectId().toHexString()}`;
+    const claim = await db.collection("chores").updateOne(
+      {
+        _id: choreObjectId,
+        householdId,
+        status: "pending_review",
+        approvalEventId: { $exists: false },
+      },
+      {
+        $set: {
+          approvalEventId,
+          completionRating: rating,
+          completionReviewMessage: message,
+        },
+      },
+    );
+
+    if (claim.modifiedCount !== 1) {
+      redirectToAdminReviews(
+        "Another administrator started reviewing this chore. Reload and try again.",
+      );
+    }
   }
 
   let updatedRating;
 
   try {
     updatedRating = await applyRatingToUser({
+      eventId: approvalEventId,
       householdId,
       points: rating,
       userId: chore.user,
@@ -97,25 +105,32 @@ export async function approveChoreCompletionAction(formData) {
   }
 
   if (updatedRating === null || updatedRating === undefined) {
-    await db.collection("chores").updateOne(
-      {
-        _id: choreObjectId,
-        householdId,
+    redirectToAdminReviews("The member rating could not be updated. Try again.");
+  }
+
+  const reviewedAt = new Date();
+  const completion = await db.collection("chores").updateOne(
+    {
+      _id: choreObjectId,
+      householdId,
+      approvalEventId,
+      status: "pending_review",
+    },
+    {
+      $set: {
+        ratingApplicationId: approvalEventId,
         reviewedAt,
         reviewedBy: session.user.id,
         status: "completed",
       },
-      {
-        $set: { status: "pending_review" },
-        $unset: {
-          completionRating: "",
-          completionReviewMessage: "",
-          reviewedAt: "",
-          reviewedBy: "",
-        },
-      },
+      $unset: { approvalEventId: "", declineReason: "" },
+    },
+  );
+
+  if (completion.modifiedCount !== 1) {
+    redirectToAdminReviews(
+      "The rating was applied, but the chore review could not be finalized. Reload and try again.",
     );
-    redirectToAdminReviews("The member rating could not be updated. Try again.");
   }
 
   await Promise.all([

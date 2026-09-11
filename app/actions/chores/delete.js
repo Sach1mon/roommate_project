@@ -23,7 +23,7 @@ export async function deleteChoreAction(formData) {
       _id: new ObjectId(choreId),
       householdId,
     },
-    { projection: { status: 1 } },
+    { projection: { assignmentRotationId: 1, status: 1 } },
   );
 
   if (!chore) {
@@ -36,10 +36,17 @@ export async function deleteChoreAction(formData) {
     );
   }
 
+  if (chore.assignmentRotationId) {
+    redirectToChoreManagement(
+      "Wait for the current chore rotation to finish before deleting this chore.",
+    );
+  }
+
   const result = await db.collection("chores").deleteOne({
     _id: chore._id,
     householdId,
     status: { $ne: "pending_review" },
+    assignmentRotationId: { $exists: false },
   });
 
   if (result.deletedCount !== 1) {
