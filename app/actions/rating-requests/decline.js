@@ -43,6 +43,7 @@ export async function declineRatingRequestAction(formData) {
       _id: requestObjectId,
       householdId,
       status: "pending",
+      approvalEventId: { $exists: false },
     },
     {
       $set: {
@@ -54,7 +55,9 @@ export async function declineRatingRequestAction(formData) {
   );
 
   if (result.modifiedCount !== 1) {
-    redirectToAdminReviews("This rating request was already reviewed.");
+    redirectToAdminReviews(
+      "This rating request was already reviewed or is being approved.",
+    );
   }
 
   await notifyUser({

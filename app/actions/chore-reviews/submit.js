@@ -78,6 +78,7 @@ export async function submitChoreCompletionAction(formData) {
       householdId: user.householdId,
       user: session.user.id,
       status: "pending",
+      assignmentRotationId: { $exists: false },
     },
     { projection: { description: 1 } },
   );
@@ -108,6 +109,7 @@ export async function submitChoreCompletionAction(formData) {
       householdId: user.householdId,
       user: session.user.id,
       status: "pending",
+      assignmentRotationId: { $exists: false },
     },
     {
       $set: {

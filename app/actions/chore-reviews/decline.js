@@ -49,6 +49,7 @@ export async function declineChoreCompletionAction(formData) {
       _id: choreObjectId,
       householdId,
       status: "pending_review",
+      approvalEventId: { $exists: false },
     },
     {
       $set: {
@@ -63,7 +64,9 @@ export async function declineChoreCompletionAction(formData) {
   );
 
   if (result.modifiedCount !== 1) {
-    redirectToAdminReviews("This chore completion was already reviewed.");
+    redirectToAdminReviews(
+      "This chore completion was already reviewed or is being approved.",
+    );
   }
 
   try {

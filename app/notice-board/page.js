@@ -1,4 +1,3 @@
-import { ObjectId } from "mongodb";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
@@ -9,7 +8,7 @@ import {
 } from "@/app/actions/notice-board.js";
 import AppHeader from "@/components/app-header.js";
 import { requireCurrentUser } from "@/lib/current-user.js";
-import { db } from "@/lib/db.js";
+import { getNoticeBoardPage } from "@/lib/notice-board.js";
 import { formatDate, getMemberName } from "@/lib/utils/display.js";
 import { getMentionHandle } from "@/lib/utils/mentions.js";
 
@@ -27,54 +26,48 @@ const noticeMessages = {
   "post-title-invalid": "Enter a title of no more than 100 characters.",
 };
 
+function readPageNumber(value) {
+  const pageNumber = typeof value === "string" ? Number(value) : Number.NaN;
+
+  return Number.isSafeInteger(pageNumber) && pageNumber > 0 ? pageNumber : 1;
+}
+
 export default async function NoticeBoardPage({ searchParams }) {
   await connection();
 
   const { user } = await requireCurrentUser();
 
-  if (!user.householdId || !ObjectId.isValid(user.householdId)) {
+  if (!user.householdId) {
     redirect("/dashboard");
   }
 
-  const [household, members, posts] = await Promise.all([
-    db.collection("households").findOne({
-      _id: new ObjectId(user.householdId),
-    }),
-    db
-      .collection("user")
-      .find(
-        { householdId: user.householdId },
-        { projection: { email: 1, name: 1, username: 1 } },
-      )
-      .sort({ name: 1 })
-      .toArray(),
-    db
-      .collection("posts")
-      .find({ householdId: user.householdId })
-      .sort({ createdAt: -1 })
-      .toArray(),
-  ]);
+  const query = await searchParams;
+  const postPage = readPageNumber(query?.page);
+  const commentPage = readPageNumber(query?.commentsPage);
+  const requestedPostId =
+    typeof query?.post === "string" ? query.post : "";
+  const {
+    commentCount = 0,
+    comments = [],
+    hasNextCommentPage = false,
+    hasNextPostPage = false,
+    household,
+    members = [],
+    posts = [],
+    selectedPost,
+  } = await getNoticeBoardPage({
+    commentPage,
+    householdId: user.householdId,
+    postPage,
+    requestedPostId,
+  });
 
   if (!household) {
     redirect("/dashboard");
   }
 
-  const query = await searchParams;
   const noticeMessage =
     typeof query?.notice === "string" ? noticeMessages[query.notice] : "";
-  const requestedPostId =
-    typeof query?.post === "string" && ObjectId.isValid(query.post)
-      ? query.post
-      : "";
-  const selectedPost =
-    posts.find((post) => post._id.toHexString() === requestedPostId) || posts[0];
-  const comments = selectedPost
-    ? await db
-        .collection("comments")
-        .find({ postId: selectedPost._id.toHexString() })
-        .sort({ createdAt: 1 })
-        .toArray()
-    : [];
   const mentionHandles = members
     .map(getMentionHandle)
     .filter(Boolean)
@@ -126,7 +119,7 @@ export default async function NoticeBoardPage({ searchParams }) {
           </form>
         </section>
 
-        {posts.length ? (
+        {selectedPost ? (
           <>
             <section>
               <h2>Posts</h2>
@@ -141,7 +134,7 @@ export default async function NoticeBoardPage({ searchParams }) {
                           aria-current={
                             selectedPost._id.equals(post._id) ? "page" : undefined
                           }
-                          href={`/notice-board?post=${postId}`}
+                          href={`/notice-board?post=${postId}&page=${postPage}`}
                         >
                           {post.title}
                         </Link>{" "}
@@ -154,6 +147,22 @@ export default async function NoticeBoardPage({ searchParams }) {
                   })}
                 </ul>
               </nav>
+
+              {postPage > 1 || hasNextPostPage ? (
+                <nav aria-label="Notice-board page navigation">
+                  {postPage > 1 ? (
+                    <Link href={`/notice-board?page=${postPage - 1}`}>
+                      Previous posts
+                    </Link>
+                  ) : null}
+                  {postPage > 1 && hasNextPostPage ? " | " : null}
+                  {hasNextPostPage ? (
+                    <Link href={`/notice-board?page=${postPage + 1}`}>
+                      Next posts
+                    </Link>
+                  ) : null}
+                </nav>
+              ) : null}
             </section>
 
             <article id="selected-post">
@@ -167,7 +176,7 @@ export default async function NoticeBoardPage({ searchParams }) {
               </p>
 
               <h3 id="comments">
-                {comments.length} {comments.length === 1 ? "comment" : "comments"}
+                {commentCount} {commentCount === 1 ? "comment" : "comments"}
               </h3>
 
               {comments.length ? (
@@ -183,8 +192,32 @@ export default async function NoticeBoardPage({ searchParams }) {
                   ))}
                 </ul>
               ) : (
-                <p>No comments have been added.</p>
+                <p>
+                  {commentCount
+                    ? "No comments are available on this page."
+                    : "No comments have been added."}
+                </p>
               )}
+
+              {commentPage > 1 || hasNextCommentPage ? (
+                <nav aria-label="Comment page navigation">
+                  {commentPage > 1 ? (
+                    <Link
+                      href={`/notice-board?post=${selectedPost._id.toHexString()}&page=${postPage}&commentsPage=${commentPage - 1}#comments`}
+                    >
+                      Previous comments
+                    </Link>
+                  ) : null}
+                  {commentPage > 1 && hasNextCommentPage ? " | " : null}
+                  {hasNextCommentPage ? (
+                    <Link
+                      href={`/notice-board?post=${selectedPost._id.toHexString()}&page=${postPage}&commentsPage=${commentPage + 1}#comments`}
+                    >
+                      Next comments
+                    </Link>
+                  ) : null}
+                </nav>
+              ) : null}
 
               <section aria-labelledby="add-comment-heading" id="add-comment">
                 <h3 id="add-comment-heading">Add a comment</h3>
@@ -212,6 +245,14 @@ export default async function NoticeBoardPage({ searchParams }) {
               </section>
             </article>
           </>
+        ) : postPage > 1 ? (
+          <p>
+            No posts are available on this page.{" "}
+            <Link href={`/notice-board?page=${postPage - 1}`}>
+              View the previous page
+            </Link>
+            .
+          </p>
         ) : (
           <p>No notice-board posts have been created.</p>
         )}

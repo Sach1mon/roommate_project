@@ -16,8 +16,8 @@ import { applyRatingToUser } from "@/lib/user-ratings.js";
 export async function approveRatingRequestAction(formData) {
   const { householdId, session } = await requireHouseholdAdmin();
   const requestId = formData.get("requestId");
-  const rating = readReviewRating(formData);
-  const message = readReviewMessage(formData);
+  let rating = readReviewRating(formData);
+  let message = readReviewMessage(formData);
 
   if (typeof requestId !== "string" || !ObjectId.isValid(requestId)) {
     redirectToAdminReviews("The rating request could not be found.");
@@ -76,32 +76,41 @@ export async function approveRatingRequestAction(formData) {
     );
   }
 
-  const reviewedAt = new Date();
-  const claim = await db.collection("rating_requests").updateOne(
-    {
-      _id: requestObjectId,
-      householdId,
-      status: "pending",
-    },
-    {
-      $set: {
-        message,
-        rating,
-        reviewedAt,
-        reviewedBy: session.user.id,
-        status: "approved",
-      },
-    },
-  );
+  let approvalEventId = ratingRequest.approvalEventId;
 
-  if (claim.modifiedCount !== 1) {
-    redirectToAdminReviews("This rating request was already reviewed.");
+  if (approvalEventId) {
+    rating = ratingRequest.rating;
+    message = ratingRequest.message;
+  } else {
+    approvalEventId = `rating-request:${requestId}:${new ObjectId().toHexString()}`;
+    const claim = await db.collection("rating_requests").updateOne(
+      {
+        _id: requestObjectId,
+        householdId,
+        status: "pending",
+        approvalEventId: { $exists: false },
+      },
+      {
+        $set: {
+          approvalEventId,
+          message,
+          rating,
+        },
+      },
+    );
+
+    if (claim.modifiedCount !== 1) {
+      redirectToAdminReviews(
+        "Another administrator started reviewing this request. Reload and try again.",
+      );
+    }
   }
 
   let updatedRating;
 
   try {
     updatedRating = await applyRatingToUser({
+      eventId: approvalEventId,
       householdId,
       points: rating,
       userId: ratingRequest.ratedUser,
@@ -111,24 +120,32 @@ export async function approveRatingRequestAction(formData) {
   }
 
   if (updatedRating === null || updatedRating === undefined) {
-    await db.collection("rating_requests").updateOne(
-      {
-        _id: requestObjectId,
-        householdId,
+    redirectToAdminReviews("The member rating could not be updated. Try again.");
+  }
+
+  const reviewedAt = new Date();
+  const completion = await db.collection("rating_requests").updateOne(
+    {
+      _id: requestObjectId,
+      householdId,
+      approvalEventId,
+      status: "pending",
+    },
+    {
+      $set: {
+        ratingApplicationId: approvalEventId,
         reviewedAt,
         reviewedBy: session.user.id,
         status: "approved",
       },
-      {
-        $set: {
-          message: ratingRequest.message,
-          rating: ratingRequest.rating,
-          status: "pending",
-        },
-        $unset: { reviewedAt: "", reviewedBy: "" },
-      },
+      $unset: { approvalEventId: "" },
+    },
+  );
+
+  if (completion.modifiedCount !== 1) {
+    redirectToAdminReviews(
+      "The rating was applied, but the request could not be finalized. Reload and try again.",
     );
-    redirectToAdminReviews("The member rating could not be updated. Try again.");
   }
 
   await Promise.all([
