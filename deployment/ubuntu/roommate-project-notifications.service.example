@@ -1,0 +1,18 @@
+[Unit]
+Description=Create scheduled Roommate Project notifications
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=roommate-project
+Group=roommate-project
+WorkingDirectory=/srv/roommate-project
+EnvironmentFile=/etc/roommate-project.env
+Environment=PATH=/usr/local/bin:/usr/bin:/bin
+ExecStart=/usr/bin/npm run notifications:run
+UMask=0027
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=full
