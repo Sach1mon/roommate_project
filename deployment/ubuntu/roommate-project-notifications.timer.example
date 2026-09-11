@@ -1,0 +1,11 @@
+[Unit]
+Description=Check for scheduled Roommate Project notifications every five minutes
+
+[Timer]
+OnBootSec=2min
+OnUnitActiveSec=5min
+AccuracySec=30s
+Unit=roommate-project-notifications.service
+
+[Install]
+WantedBy=timers.target

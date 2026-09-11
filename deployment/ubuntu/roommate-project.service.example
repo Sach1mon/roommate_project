@@ -1,0 +1,25 @@
+[Unit]
+Description=Roommate Project Next.js application
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+User=roommate-project
+Group=roommate-project
+WorkingDirectory=/srv/roommate-project
+EnvironmentFile=/etc/roommate-project.env
+Environment=PATH=/usr/local/bin:/usr/bin:/bin
+ExecStart=/usr/bin/npm run start -- --hostname 127.0.0.1 --port 3000
+Restart=on-failure
+RestartSec=5s
+KillSignal=SIGTERM
+TimeoutStopSec=30s
+UMask=0027
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=full
+
+[Install]
+WantedBy=multi-user.target

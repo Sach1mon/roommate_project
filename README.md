@@ -42,3 +42,9 @@ Accepting a rating or chore request opens a rating form:
 After the rating form is filled the results are saved to DB and user rating is recalculated based on the received points.
 #### Settings page
 Settings page has two main sections: settings to change user email and password, and toggle notifications section.
+
+## Deployment
+
+The pre-deployment guide and configuration templates for an Ubuntu server with
+Nginx and systemd are in
+[`deployment/ubuntu/README.md`](deployment/ubuntu/README.md).

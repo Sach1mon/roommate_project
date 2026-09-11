@@ -8,6 +8,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "indexes": "node scripts/create-indexes.js",
+    "notifications:run": "node scripts/send-scheduled-notifications.js",
     "seed": "node scripts/seeds.js",
     "test": "node --test"
   },
