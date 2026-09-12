@@ -6,6 +6,7 @@ import { loadScriptEnvironment } from "./load-environment.js";
 const currentFile = fileURLToPath(import.meta.url);
 const projectDirectory = path.resolve(path.dirname(currentFile), "..");
 
+// Teacher: 이 스크립트는 알림을 한 번 검사하고 끝납니다. 함수 이름만으로 정기 실행이 생기지 않으므로 npm script와 별도 실행 주체를 찾아보기. 환경 로드 뒤 동적 import를 하는 순서도 설명해 보기.
 export async function sendScheduledNotifications() {
   loadScriptEnvironment(projectDirectory);
 

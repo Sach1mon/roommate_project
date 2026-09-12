@@ -12,6 +12,7 @@ import { notifyHouseholdAdmins } from "@/lib/notifications.js";
 
 const MAXIMUM_IMAGE_SIZE = 5 * 1024 * 1024;
 
+// Teacher: 0xff 같은 값은 파일 앞부분 바이트를 검사하는 16진수입니다. 파일명·브라우저 MIME과 실제 내용이 다를 수 있음을 확인하고, 검사 → MongoDB Binary 저장 → 이미지 API 응답 경로를 따라가 보기.
 function getImageType(bytes) {
   const isJpeg = bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
   const isPng =

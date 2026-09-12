@@ -23,6 +23,7 @@ export default async function AppHeader({ currentPage, user }) {
     }),
   ]);
 
+  // Teacher: Header도 현재 Server Component인데 알림을 map으로 새 객체로 바꿔 전달합니다. AGENTS.md의 원본 DB 문서 전달·불필요한 계층 금지 기준으로, Header에서 _id와 날짜를 직접 표시하는 안을 비교해 보기.
   return (
     <Header
       currentPage={currentPage}

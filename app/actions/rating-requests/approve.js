@@ -76,6 +76,7 @@ export async function approveRatingRequestAction(formData) {
     );
   }
 
+  // Teacher: 승인 예약·점수 반영·요청 완료가 서로 다른 DB 쓰기입니다. 각 단계 직후 실패해 다시 실행했을 때 어떤 값을 재사용하는지 따라가고, AGENTS.md의 단순한 action → lib → DB 구조로 역할을 나누는 안을 AI와 검토해 보기.
   let approvalEventId = ratingRequest.approvalEventId;
 
   if (approvalEventId) {

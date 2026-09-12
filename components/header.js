@@ -48,6 +48,7 @@ export default function Header({
             Notifications{unreadCount ? ` (${unreadCount})` : ""}
           </summary>
 
+          {/* // Teacher: details·summary는 브라우저가 여닫기를 처리하므로 이 메뉴에는 useState가 없습니다. 읽음 처리는 Server Action 폼으로 이어집니다. 어떤 상호작용부터 Client Component가 필요한지 구분해 보기. */}
           <section aria-label="Notifications">
             <h2>Notifications</h2>
             {notifications.length ? (

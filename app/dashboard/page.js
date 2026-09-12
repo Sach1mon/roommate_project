@@ -90,6 +90,7 @@ export default async function DashboardPage({ searchParams }) {
           .toArray(),
         db
           .collection("posts")
+          // Teacher: 최근 글 5개를 먼저 고른 뒤 댓글을 $lookup으로 연결하고 $size로 개수를 셉니다. 글 2개·댓글 3개 예제로 중간 문서를 적고, AI에게 find와 댓글 count 조회로 푼 대안의 조회 횟수를 비교하게 해 보기.
           .aggregate([
             { $match: { householdId: user.householdId } },
             { $sort: { createdAt: -1 } },
