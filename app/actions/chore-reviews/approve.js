@@ -8,13 +8,15 @@ import {
   redirectToAdminReviews,
   refreshChoreReviewPages,
 } from "@/app/actions/chore-reviews/shared.js";
+import { preserveChoreCompletion } from "@/lib/chore-completion-history.js";
 import { requireHouseholdAdmin } from "@/lib/current-user.js";
 import { db } from "@/lib/db.js";
 import { notifyUser } from "@/lib/notifications.js";
 import { applyRatingToUser } from "@/lib/user-ratings.js";
 
 export async function approveChoreCompletionAction(formData) {
-  const { householdId, session } = await requireHouseholdAdmin();
+  const { householdId, session, user: administrator } =
+    await requireHouseholdAdmin();
   const choreId = formData.get("choreId");
   let rating = readReviewRating(formData);
   let message = readReviewMessage(formData);
@@ -130,6 +132,25 @@ export async function approveChoreCompletionAction(formData) {
   if (completion.modifiedCount !== 1) {
     redirectToAdminReviews(
       "The rating was applied, but the chore review could not be finalized. Reload and try again.",
+    );
+  }
+
+  try {
+    await preserveChoreCompletion({
+      ...chore,
+      completionRating: rating,
+      completionReviewMessage: message,
+      ratingApplicationId: approvalEventId,
+      reviewedAt,
+      reviewedBy: session.user.id,
+      reviewedByName: administrator.name,
+      status: "completed",
+      userName: reviewedUser.name,
+    });
+  } catch (error) {
+    console.error(
+      "The completed chore history could not be stored immediately.",
+      error,
     );
   }
 

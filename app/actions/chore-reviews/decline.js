@@ -69,10 +69,21 @@ export async function declineChoreCompletionAction(formData) {
     );
   }
 
-  try {
-    await db.collection("chore_images").deleteMany({ householdId, choreId });
-  } catch (error) {
-    console.error("The declined chore's stored image could not be removed.", error);
+  const imageId =
+    typeof chore.imageurl === "string"
+      ? chore.imageurl.split("/api/chore-images/").at(1)
+      : "";
+
+  if (ObjectId.isValid(imageId)) {
+    try {
+      await db.collection("chore_images").deleteOne({
+        _id: new ObjectId(imageId),
+        householdId,
+        choreId,
+      });
+    } catch (error) {
+      console.error("The declined chore's stored image could not be removed.", error);
+    }
   }
   await notifyUser({
     user: reviewedUser,

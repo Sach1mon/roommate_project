@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { connection } from "next/server";
 
 import AppHeader from "@/components/app-header.js";
+import { getRecentWeeklyChoreCompletions } from "@/lib/chore-completion-history.js";
 import { requireCurrentUser } from "@/lib/current-user.js";
 import { db } from "@/lib/db.js";
 import { RATING_REQUEST_COOLDOWN_MILLISECONDS } from "@/lib/utils/rating-request.js";
@@ -10,6 +11,7 @@ import { RATING_REQUEST_COOLDOWN_MILLISECONDS } from "@/lib/utils/rating-request
 import AdminChoreManagement from "./admin-chore-management.js";
 import AdminParticipation from "./admin-participation.js";
 import AdminReviews from "./admin-reviews.js";
+import CompletedChoreHistory from "./completed-chore-history.js";
 import PersonalChores from "./personal-chores.js";
 import RatingRequests from "./rating-requests.js";
 
@@ -121,6 +123,16 @@ export default async function MyPage({ searchParams }) {
             .toArray()
         : [],
     ]);
+  const completionMembers = isAdmin ? members : [user];
+  const completionGroups = await Promise.all(
+    completionMembers.map(async (member) => ({
+      member,
+      completions: await getRecentWeeklyChoreCompletions({
+        householdId: user.householdId,
+        userId: member._id.toHexString(),
+      }),
+    })),
+  );
 
   return (
     <>
@@ -154,6 +166,11 @@ export default async function MyPage({ searchParams }) {
               : "Not participating"}
           </dd>
         </dl>
+
+        <CompletedChoreHistory
+          completionGroups={completionGroups}
+          isAdmin={isAdmin}
+        />
 
         {isAdmin ? (
           <>

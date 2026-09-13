@@ -85,6 +85,9 @@ const ids = {
         jordanRatingPending: createObjectId(812),
         caseyNewPost: createObjectId(813),
     },
+    choreCompletions: {
+        kitchenPreviousWeek: createObjectId(901),
+    },
 };
 
 function referenceId(objectId) {
@@ -351,6 +354,27 @@ async function createSeedData() {
             completionReviewMessage: "The windows were cleaned well.",
             reviewedAt: new Date("2026-09-02T06:00:00.000Z"),
             reviewedBy: jordanId,
+        },
+    ];
+
+    const choreCompletionHistory = [
+        {
+            _id: ids.choreCompletions.kitchenPreviousWeek,
+            completionId: "chore-review:seed-kitchen-previous-week",
+            householdId: mapleHouseId,
+            choreId: referenceId(ids.chores.kitchen),
+            description: "Clean the kitchen counters and stovetop",
+            userId: priyaId,
+            userName: "Priya Shah",
+            type: "weekly",
+            deadline: new Date("2026-09-07T23:59:59.999Z"),
+            imageurl: "https://example.com/mock-uploads/kitchen-complete.jpg",
+            submittedAt: new Date("2026-09-08T01:00:00.000Z"),
+            completionRating: 9,
+            completionReviewMessage: "The counters and stovetop were cleaned thoroughly.",
+            reviewedAt: new Date("2026-09-08T02:00:00.000Z"),
+            reviewedBy: minseoId,
+            reviewedByName: "Minseo Kim",
         },
     ];
 
@@ -657,6 +681,7 @@ async function createSeedData() {
         user: users,
         account: accounts,
         chores,
+        chore_completion_history: choreCompletionHistory,
         posts,
         comments,
         rating_requests: ratingRequests,

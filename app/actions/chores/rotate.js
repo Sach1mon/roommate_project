@@ -14,6 +14,8 @@ const resultMessages = {
     `${choreType === "weekly" ? "Weekly" : "Monthly"} assignments have already been rotated for this period.`,
   conflict: () =>
     "A chore changed during rotation. No assignments were changed; try again.",
+  "history-error": () =>
+    "Completed chore history could not be preserved, so assignments were not rotated.",
   "no-chores": (choreType) =>
     `There are no ${choreType} chores to rotate.`,
   "not-enough-members": () =>
