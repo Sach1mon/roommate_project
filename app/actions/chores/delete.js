@@ -7,7 +7,7 @@ import {
   redirectToChoreManagement,
   refreshChorePages,
 } from "@/app/actions/chores/shared.js";
-import { preserveChoreCompletion } from "@/lib/chore-completion-history.js";
+import { preserveChoreCompletion } from "@/lib/member-activity-history.js";
 import { requireHouseholdAdmin } from "@/lib/current-user.js";
 import { db } from "@/lib/db.js";
 

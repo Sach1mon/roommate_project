@@ -3,17 +3,17 @@ import { redirect } from "next/navigation";
 import { connection } from "next/server";
 
 import AppHeader from "@/components/app-header.js";
-import { getRecentWeeklyChoreCompletions } from "@/lib/chore-completion-history.js";
 import { requireCurrentUser } from "@/lib/current-user.js";
 import { db } from "@/lib/db.js";
+import { getRecentWeeklyMemberActivities } from "@/lib/member-activity-history.js";
 import { RATING_REQUEST_COOLDOWN_MILLISECONDS } from "@/lib/utils/rating-request.js";
 
 import AdminChoreManagement from "./admin-chore-management.js";
 import AdminParticipation from "./admin-participation.js";
 import AdminReviews from "./admin-reviews.js";
-import CompletedChoreHistory from "./completed-chore-history.js";
 import PersonalChores from "./personal-chores.js";
 import RatingRequests from "./rating-requests.js";
+import WeeklyActivityHistory from "./weekly-activity-history.js";
 
 export const metadata = {
   title: "My Page | Roommate",
@@ -123,11 +123,11 @@ export default async function MyPage({ searchParams }) {
             .toArray()
         : [],
     ]);
-  const completionMembers = isAdmin ? members : [user];
-  const completionGroups = await Promise.all(
-    completionMembers.map(async (member) => ({
+  const activityMembers = isAdmin ? members : [user];
+  const activityGroups = await Promise.all(
+    activityMembers.map(async (member) => ({
       member,
-      completions: await getRecentWeeklyChoreCompletions({
+      activities: await getRecentWeeklyMemberActivities({
         householdId: user.householdId,
         userId: member._id.toHexString(),
       }),
@@ -167,9 +167,10 @@ export default async function MyPage({ searchParams }) {
           </dd>
         </dl>
 
-        <CompletedChoreHistory
-          completionGroups={completionGroups}
+        <WeeklyActivityHistory
+          activityGroups={activityGroups}
           isAdmin={isAdmin}
+          members={members}
         />
 
         {isAdmin ? (

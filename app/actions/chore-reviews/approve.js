@@ -8,7 +8,7 @@ import {
   redirectToAdminReviews,
   refreshChoreReviewPages,
 } from "@/app/actions/chore-reviews/shared.js";
-import { preserveChoreCompletion } from "@/lib/chore-completion-history.js";
+import { preserveChoreCompletion } from "@/lib/member-activity-history.js";
 import { requireHouseholdAdmin } from "@/lib/current-user.js";
 import { db } from "@/lib/db.js";
 import { notifyUser } from "@/lib/notifications.js";
