@@ -71,7 +71,7 @@ export default function WeeklyActivityHistory({
 }) {
   return (
     <section id="weekly-activity-history">
-      <h2>This week&apos;s activity</h2>
+      <h2>My Recent Activity</h2>
       <p>
         {isAdmin
           ? "Up to 20 recent approved chore completions and submitted roommate reviews are shown for each household member."
