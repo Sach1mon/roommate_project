@@ -5,6 +5,7 @@ import { markNotificationReadAction } from "@/app/actions/notifications.js";
 import { translate, translateNotification } from "@/lib/i18n/translate.js";
 import LocaleSwitcher from "@/components/locale-switcher.js";
 
+import AutoClosingDetails from "./auto-closing-details.js";
 import styles from "./header.module.css";
 
 const navigationLinks = [
@@ -55,7 +56,7 @@ export default function Header({
         className={styles.accountNav}
       >
         <LocaleSwitcher locale={locale} />
-        <details className={styles.notificationMenu}>
+        <AutoClosingDetails className={styles.notificationMenu}>
           <summary>
             {translate(locale, "header.notifications")}
             {unreadCount ? ` (${unreadCount})` : ""}
@@ -91,9 +92,9 @@ export default function Header({
               <p>{translate(locale, "header.noNotifications")}</p>
             )}
           </section>
-        </details>
+        </AutoClosingDetails>
 
-        <details className={styles.profileMenu}>
+        <AutoClosingDetails className={styles.profileMenu}>
           <summary>{userName}</summary>
           <div className={styles.profilePanel}>
             <p>
@@ -103,7 +104,7 @@ export default function Header({
               <button type="submit">{translate(locale, "header.logOut")}</button>
             </form>
           </div>
-        </details>
+        </AutoClosingDetails>
       </nav>
     </header>
   );

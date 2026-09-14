@@ -174,29 +174,28 @@ export default async function DashboardPage({ searchParams }) {
               <div className={styles.cardHeading}>
                 <div>
                   <h2>{translate(locale, "dashboard.weeklyChores")}</h2>
-                  <p>{translate(locale, "dashboard.noWeeklyChores")}</p>
                 </div>
               </div>
-              <div className={styles.choreColumns}>
+              <ChoreList
+                chores={weeklyChores}
+                emptyMessage={translate(locale, "dashboard.noWeeklyChores")}
+                locale={locale}
+                members={members}
+              />
+            </section>
+
+            <section className={`${styles.dashboardCard} ${styles.choresCard}`}>
+              <div className={styles.cardHeading}>
                 <div>
-                  <h3>{translate(locale, "dashboard.weeklyChores")}</h3>
-                  <ChoreList
-                    chores={weeklyChores}
-                    emptyMessage={translate(locale, "dashboard.noWeeklyChores")}
-                    locale={locale}
-                    members={members}
-                  />
-                </div>
-                <div>
-                  <h3>{translate(locale, "dashboard.monthlyChores")}</h3>
-                  <ChoreList
-                    chores={monthlyChores}
-                    emptyMessage={translate(locale, "dashboard.noMonthlyChores")}
-                    locale={locale}
-                    members={members}
-                  />
+                  <h2>{translate(locale, "dashboard.monthlyChores")}</h2>
                 </div>
               </div>
+              <ChoreList
+                chores={monthlyChores}
+                emptyMessage={translate(locale, "dashboard.noMonthlyChores")}
+                locale={locale}
+                members={members}
+              />
             </section>
 
             <section className={`${styles.dashboardCard} ${styles.membersCard}`}>
