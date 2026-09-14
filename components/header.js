@@ -2,19 +2,21 @@ import Link from "next/link";
 
 import { signOutAction } from "@/app/actions/auth.js";
 import { markNotificationReadAction } from "@/app/actions/notifications.js";
+import { translate, translateNotification } from "@/lib/i18n/translate.js";
+import LocaleSwitcher from "@/components/locale-switcher.js";
 
 const navigationLinks = [
-  { href: "/dashboard", label: "Dashboard", page: "dashboard" },
-  { href: "/my-page", label: "My Page", page: "my-page" },
+  { href: "/dashboard", labelKey: "header.dashboard", page: "dashboard" },
+  { href: "/my-page", labelKey: "header.myPage", page: "my-page" },
   {
     href: "/notice-board",
-    label: "Notice Board",
+    labelKey: "header.noticeBoard",
     page: "notice-board",
   },
 ];
 
-function notificationTime(createdAt) {
-  return new Intl.DateTimeFormat("en", {
+function notificationTime(createdAt, locale) {
+  return new Intl.DateTimeFormat(locale === "ko" ? "ko-KR" : "en-US", {
     dateStyle: "medium",
     timeStyle: "short",
   }).format(new Date(createdAt));
@@ -25,11 +27,12 @@ export default function Header({
   notifications = [],
   unreadCount = 0,
   userName,
+  locale,
 }) {
   return (
     <header>
-      <nav aria-label="Primary navigation">
-        <strong>Roommate</strong>
+      <nav aria-label={translate(locale, "header.primaryNavigation")}>
+        <strong>{translate(locale, "common.roommate")}</strong>
 
         {navigationLinks.map((link) => (
           <Link
@@ -37,25 +40,27 @@ export default function Header({
             href={link.href}
             key={link.href}
           >
-            {link.label}
+            {translate(locale, link.labelKey)}
           </Link>
         ))}
       </nav>
 
-      <nav aria-label="Account navigation">
+      <nav aria-label={translate(locale, "header.accountNavigation")}>
+        <LocaleSwitcher locale={locale} />
         <details>
           <summary>
-            Notifications{unreadCount ? ` (${unreadCount})` : ""}
+            {translate(locale, "header.notifications")}
+            {unreadCount ? ` (${unreadCount})` : ""}
           </summary>
 
-          <section aria-label="Notifications">
-            <h2>Notifications</h2>
+          <section aria-label={translate(locale, "header.notifications")}>
+            <h2>{translate(locale, "header.notifications")}</h2>
             {notifications.length ? (
               <ul>
                 {notifications.map((notification) => (
                   <li key={notification.id}>
-                    <p>{notification.message}</p>
-                    <small>{notificationTime(notification.createdAt)}</small>
+                    <p>{translateNotification(locale, notification)}</p>
+                    <small>{notificationTime(notification.createdAt, locale)}</small>
                     {!notification.read ? (
                       <form action={markNotificationReadAction}>
                         <input
@@ -63,14 +68,16 @@ export default function Header({
                           type="hidden"
                           value={notification.id}
                         />
-                        <button type="submit">Mark as read</button>
+                        <button type="submit">
+                          {translate(locale, "header.markAsRead")}
+                        </button>
                       </form>
                     ) : null}
                   </li>
                 ))}
               </ul>
             ) : (
-              <p>You have no notifications.</p>
+              <p>{translate(locale, "header.noNotifications")}</p>
             )}
           </section>
         </details>
@@ -78,10 +85,10 @@ export default function Header({
         <details>
           <summary>{userName}</summary>
           <p>
-            <Link href="/settings">Settings</Link>
+            <Link href="/settings">{translate(locale, "header.settings")}</Link>
           </p>
           <form action={signOutAction}>
-            <button type="submit">Log out</button>
+            <button type="submit">{translate(locale, "header.logOut")}</button>
           </form>
         </details>
       </nav>

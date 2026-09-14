@@ -1,8 +1,10 @@
 import Header from "@/components/header.js";
 import { db } from "@/lib/db.js";
+import { getLocale } from "@/lib/i18n/get-locale.js";
 import { getDisabledNotificationTypes } from "@/lib/utils/notification-settings.js";
 
 export default async function AppHeader({ currentPage, user }) {
+  const locale = await getLocale();
   const disabledTypes = getDisabledNotificationTypes(
     user.notificationSettings,
   );
@@ -29,11 +31,14 @@ export default async function AppHeader({ currentPage, user }) {
       notifications={notifications.map((notification) => ({
         id: notification._id.toHexString(),
         message: notification.message,
+        messageKey: notification.messageKey,
+        messageParams: notification.messageParams,
         createdAt: notification.createdAt.toISOString(),
         read: notification.read,
       }))}
       unreadCount={unreadCount}
       userName={user.name}
+      locale={locale}
     />
   );
 }

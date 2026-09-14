@@ -1,10 +1,11 @@
 import { submitChoreCompletionAction } from "@/app/actions/chore-reviews/submit.js";
+import { translate } from "@/lib/i18n/translate.js";
 import { formatDate, getChoreStatusLabel } from "@/lib/utils/display.js";
 
-export default function PersonalChores({ chores, feedbackMessage }) {
+export default function PersonalChores({ chores, feedbackMessage, locale }) {
   return (
     <section id="my-chores">
-      <h2>My chores</h2>
+      <h2>{translate(locale, "personalChores.title")}</h2>
 
       {feedbackMessage ? <p role="status">{feedbackMessage}</p> : null}
 
@@ -14,23 +15,23 @@ export default function PersonalChores({ chores, feedbackMessage }) {
             <li key={chore._id.toHexString()}>
               <strong>{chore.description}</strong>
               <br />
-              {chore.type === "weekly" ? "Weekly" : "Monthly"}
+              {translate(locale, chore.type === "weekly" ? "common.weekly" : "common.monthly")}
               {" — "}
-              {getChoreStatusLabel(chore.status)}
-              {" — Due "}
-              {formatDate(chore.deadline)}
+              {getChoreStatusLabel(chore.status, locale)}
+              {` — ${translate(locale, "common.due")} `}
+              {formatDate(chore.deadline, locale)}
 
               {chore.status === "pending" ? (
                 <>
                   {chore.declineReason ? (
                     <p>
-                      <strong>Previous submission declined:</strong>{" "}
+                      <strong>{translate(locale, "personalChores.previousDecline")}</strong>{" "}
                       {chore.declineReason}
                     </p>
                   ) : null}
 
                   <details>
-                    <summary>Mark as finished</summary>
+                    <summary>{translate(locale, "personalChores.markFinished")}</summary>
                     <form action={submitChoreCompletionAction}>
                       <input
                         name="choreId"
@@ -39,7 +40,7 @@ export default function PersonalChores({ chores, feedbackMessage }) {
                       />
 
                       <label htmlFor={`chore-image-${chore._id}`}>
-                        Confirmation image
+                        {translate(locale, "personalChores.image")}
                       </label>
                       <input
                         accept="image/jpeg,image/png,image/webp"
@@ -48,21 +49,23 @@ export default function PersonalChores({ chores, feedbackMessage }) {
                         required
                         type="file"
                       />
-                      <small>JPEG, PNG, or WebP; maximum 5 MB.</small>
+                      <small>{translate(locale, "personalChores.imageHelp")}</small>
 
-                      <button type="submit">Submit for review</button>
+                      <button type="submit">{translate(locale, "personalChores.submit")}</button>
                     </form>
                   </details>
                 </>
               ) : null}
 
               {chore.status === "pending_review" ? (
-                <p>Your confirmation image is awaiting administrator review.</p>
+                <p>{translate(locale, "personalChores.awaiting")}</p>
               ) : null}
 
               {chore.status === "completed" && chore.completionRating ? (
                 <p>
-                  Administrator rating: {chore.completionRating}/10
+                  {translate(locale, "personalChores.adminRating", {
+                    rating: chore.completionRating,
+                  })}
                   {chore.completionReviewMessage
                     ? ` — ${chore.completionReviewMessage}`
                     : ""}
@@ -72,7 +75,7 @@ export default function PersonalChores({ chores, feedbackMessage }) {
           ))}
         </ul>
       ) : (
-        <p>You do not have any assigned chores.</p>
+        <p>{translate(locale, "personalChores.none")}</p>
       )}
     </section>
   );

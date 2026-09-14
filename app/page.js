@@ -2,6 +2,9 @@ import { redirect } from "next/navigation";
 import { connection } from "next/server";
 
 import { getSession } from "@/lib/auth.js";
+import { getLocale } from "@/lib/i18n/get-locale.js";
+import { translate } from "@/lib/i18n/translate.js";
+import LocaleSwitcher from "@/components/locale-switcher.js";
 
 import AuthForm from "./auth-form.js";
 
@@ -14,19 +17,20 @@ export default async function HomePage() {
     redirect("/dashboard");
   }
 
+  const locale = await getLocale();
+
   return (
     <main>
       <header>
-        <h1>Roommate</h1>
-        <p>Share a home and stay on the same page.</p>
+        <h1>{translate(locale, "common.roommate")}</h1>
+        <p>{translate(locale, "home.tagline")}</p>
       </header>
 
-      <p>
-        Keep household tasks, shared expenses, and important notices in one
-        place.
-      </p>
+      <LocaleSwitcher locale={locale} />
 
-      <AuthForm />
+      <p>{translate(locale, "home.introduction")}</p>
+
+      <AuthForm locale={locale} />
     </main>
   );
 }

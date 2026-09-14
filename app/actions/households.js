@@ -22,7 +22,7 @@ export async function createHouseholdAction(previousState, formData) {
   const name = readFormValue(formData, "name");
 
   if (!name) {
-    return { message: "Enter a household name." };
+    return { messageKey: "household.nameRequired" };
   }
 
   const households = db.collection("households");
@@ -58,7 +58,7 @@ export async function createHouseholdAction(previousState, formData) {
   if (userResult.modifiedCount !== 1) {
     await households.deleteOne({ _id: householdResult.insertedId });
 
-    return { message: "Your household could not be created. Try again." };
+    return { messageKey: "household.createFailed" };
   }
 
   redirect("/dashboard");
@@ -74,7 +74,7 @@ export async function joinHouseholdAction(previousState, formData) {
   const householdId = readFormValue(formData, "householdId");
 
   if (!ObjectId.isValid(householdId)) {
-    return { message: "Household not found. Check the ID and try again." };
+    return { messageKey: "household.notFound" };
   }
 
   const householdObjectId = new ObjectId(householdId);
@@ -86,7 +86,7 @@ export async function joinHouseholdAction(previousState, formData) {
   );
 
   if (!household) {
-    return { message: "Household not found. Check the ID and try again." };
+    return { messageKey: "household.notFound" };
   }
 
   const userResult = await users.updateOne(
@@ -109,7 +109,7 @@ export async function joinHouseholdAction(previousState, formData) {
   );
 
   if (userResult.modifiedCount !== 1) {
-    return { message: "You could not join the household. Try again." };
+    return { messageKey: "household.joinFailed" };
   }
 
   redirect("/dashboard");

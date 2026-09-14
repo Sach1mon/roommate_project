@@ -3,16 +3,26 @@
 import { useActionState, useState } from "react";
 
 import { signInAction, signUpAction } from "./actions/auth.js";
+import { translate } from "@/lib/i18n/translate.js";
 
 const initialState = {
   message: "",
+  messageKey: "",
 };
 
-function SignUpForm({ action, isPending, state }) {
+function ActionMessage({ locale, state }) {
+  const message = state.messageKey
+    ? translate(locale, state.messageKey)
+    : state.message;
+
+  return message ? <p role="alert">{message}</p> : null;
+}
+
+function SignUpForm({ action, isPending, locale, state }) {
   return (
     <form action={action}>
       <p>
-        <label htmlFor="sign-up-name">Name</label>
+        <label htmlFor="sign-up-name">{translate(locale, "common.name")}</label>
         <input
           autoComplete="name"
           id="sign-up-name"
@@ -24,7 +34,7 @@ function SignUpForm({ action, isPending, state }) {
       </p>
 
       <p>
-        <label htmlFor="sign-up-username">Username</label>
+        <label htmlFor="sign-up-username">{translate(locale, "auth.username")}</label>
         <input
           aria-describedby="sign-up-username-help"
           autoComplete="username"
@@ -38,12 +48,12 @@ function SignUpForm({ action, isPending, state }) {
         />
         <br />
         <small id="sign-up-username-help">
-          Other household members can mention you with this username.
+          {translate(locale, "auth.usernameHelp")}
         </small>
       </p>
 
       <p>
-        <label htmlFor="sign-up-email">Email</label>
+        <label htmlFor="sign-up-email">{translate(locale, "common.email")}</label>
         <input
           autoComplete="email"
           id="sign-up-email"
@@ -55,7 +65,7 @@ function SignUpForm({ action, isPending, state }) {
       </p>
 
       <p>
-        <label htmlFor="sign-up-password">Password</label>
+        <label htmlFor="sign-up-password">{translate(locale, "common.password")}</label>
         <input
           autoComplete="new-password"
           id="sign-up-password"
@@ -66,22 +76,22 @@ function SignUpForm({ action, isPending, state }) {
         />
       </p>
 
-      {state.message ? <p role="alert">{state.message}</p> : null}
+      <ActionMessage locale={locale} state={state} />
 
       <p>
         <button disabled={isPending} type="submit">
-          {isPending ? "Creating account…" : "Create account"}
+          {translate(locale, isPending ? "auth.creating" : "auth.create")}
         </button>
       </p>
     </form>
   );
 }
 
-function SignInForm({ action, isPending, state }) {
+function SignInForm({ action, isPending, locale, state }) {
   return (
     <form action={action}>
       <p>
-        <label htmlFor="sign-in-email">Email</label>
+        <label htmlFor="sign-in-email">{translate(locale, "common.email")}</label>
         <input
           autoComplete="email"
           id="sign-in-email"
@@ -93,7 +103,7 @@ function SignInForm({ action, isPending, state }) {
       </p>
 
       <p>
-        <label htmlFor="sign-in-password">Password</label>
+        <label htmlFor="sign-in-password">{translate(locale, "common.password")}</label>
         <input
           autoComplete="current-password"
           id="sign-in-password"
@@ -104,18 +114,18 @@ function SignInForm({ action, isPending, state }) {
         />
       </p>
 
-      {state.message ? <p role="alert">{state.message}</p> : null}
+      <ActionMessage locale={locale} state={state} />
 
       <p>
         <button disabled={isPending} type="submit">
-          {isPending ? "Logging in…" : "Log in"}
+          {translate(locale, isPending ? "auth.loggingIn" : "auth.logIn")}
         </button>
       </p>
     </form>
   );
 }
 
-export default function AuthForm() {
+export default function AuthForm({ locale }) {
   const [mode, setMode] = useState("sign-up");
   const [signUpState, signUpFormAction, isSigningUp] = useActionState(
     signUpAction,
@@ -130,29 +140,33 @@ export default function AuthForm() {
 
   return (
     <section aria-labelledby="auth-heading">
-      <h2 id="auth-heading">{isSignUp ? "Create an account" : "Log in"}</h2>
+      <h2 id="auth-heading">
+        {translate(locale, isSignUp ? "auth.createAccount" : "auth.logIn")}
+      </h2>
 
       {isSignUp ? (
         <SignUpForm
           action={signUpFormAction}
           isPending={isSigningUp}
+          locale={locale}
           state={signUpState}
         />
       ) : (
         <SignInForm
           action={signInFormAction}
           isPending={isSigningIn}
+          locale={locale}
           state={signInState}
         />
       )}
 
       <p>
-        {isSignUp ? "Already have an account?" : "Need an account?"}{" "}
+        {translate(locale, isSignUp ? "auth.hasAccount" : "auth.needsAccount")}{" "}
         <button
           onClick={() => setMode(isSignUp ? "sign-in" : "sign-up")}
           type="button"
         >
-          {isSignUp ? "Log in" : "Sign up"}
+          {translate(locale, isSignUp ? "auth.logIn" : "auth.signUp")}
         </button>
       </p>
     </section>

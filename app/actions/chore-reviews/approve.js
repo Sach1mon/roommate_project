@@ -159,13 +159,15 @@ export async function approveChoreCompletionAction(formData) {
       user: reviewedUser,
       settingName: "choreCompletionReviews",
       type: "chore_completion_approved",
-      message: `Your completion for "${chore.description}" was approved with a rating of ${rating}/10.`,
+      messageKey: "notifications.choreApproved",
+      messageParams: { description: chore.description, rating },
     }),
     notifyUser({
       user: reviewedUser,
       settingName: "ratingChanges",
       type: "rating_changed",
-      message: `Your household rating changed to ${updatedRating}.`,
+      messageKey: "notifications.ratingChanged",
+      messageParams: { rating: updatedRating },
     }),
   ]);
 

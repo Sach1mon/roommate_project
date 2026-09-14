@@ -134,7 +134,8 @@ export async function submitChoreCompletionAction(formData) {
 
   await notifyHouseholdAdmins({
     householdId: user.householdId,
-    message: `${user.name} submitted "${chore.description}" for review.`,
+    messageKey: "notifications.chorePending",
+    messageParams: { description: chore.description, name: user.name },
     settingName: "pendingChoreCompletions",
     type: "chore_completion_pending",
   });

@@ -6,6 +6,8 @@ import { updateHouseholdRulesAction } from "@/app/actions/household-rules.js";
 import AppHeader from "@/components/app-header.js";
 import { requireCurrentUser } from "@/lib/current-user.js";
 import { db } from "@/lib/db.js";
+import { getLocale } from "@/lib/i18n/get-locale.js";
+import { translate } from "@/lib/i18n/translate.js";
 import {
   formatDate,
   getChoreStatusLabel,
@@ -14,19 +16,21 @@ import {
 
 import HouseholdSetup from "./household-setup.js";
 
-export const metadata = {
-  title: "Dashboard | Roommate",
-};
+const houseRulesResultCodes = new Set([
+  "error",
+  "invalid",
+  "too-long",
+  "unchanged",
+  "updated",
+]);
 
-const houseRulesMessages = {
-  error: "The house rules could not be updated. Try again.",
-  invalid: "Enter valid house rules.",
-  "too-long": "House rules must be 2,000 characters or fewer.",
-  unchanged: "The house rules are already up to date.",
-  updated: "House rules updated.",
-};
+export async function generateMetadata() {
+  const locale = await getLocale();
 
-function ChoreList({ chores, emptyMessage, members }) {
+  return { title: translate(locale, "metadata.dashboard") };
+}
+
+function ChoreList({ chores, emptyMessage, locale, members }) {
   if (!chores.length) {
     return <p>{emptyMessage}</p>;
   }
@@ -37,11 +41,17 @@ function ChoreList({ chores, emptyMessage, members }) {
         <li key={chore._id.toHexString()}>
           <strong>{chore.description}</strong>
           <br />
-          Assigned to {getMemberName(members, chore.user, "Unassigned")}
+          {translate(locale, "dashboard.assignedTo", {
+            name: getMemberName(
+              members,
+              chore.user,
+              translate(locale, "dashboard.unassigned"),
+            ),
+          })}
           {" — "}
-          {getChoreStatusLabel(chore.status)}
-          {" — Due "}
-          {formatDate(chore.deadline)}
+          {getChoreStatusLabel(chore.status, locale)}
+          {` — ${translate(locale, "common.due")} `}
+          {formatDate(chore.deadline, locale)}
         </li>
       ))}
     </ul>
@@ -52,10 +62,13 @@ export default async function DashboardPage({ searchParams }) {
   await connection();
 
   const { session, user } = await requireCurrentUser();
+  const locale = await getLocale();
   const query = await searchParams;
   const houseRulesResult =
     typeof query?.rules === "string" ? query.rules : "";
-  const houseRulesMessage = houseRulesMessages[houseRulesResult] || "";
+  const houseRulesMessage = houseRulesResultCodes.has(houseRulesResult)
+    ? translate(locale, `rules.${houseRulesResult}`)
+    : "";
   const houseRulesUpdateFailed = ["error", "invalid", "too-long"].includes(
     houseRulesResult,
   );
@@ -127,43 +140,43 @@ export default async function DashboardPage({ searchParams }) {
       <AppHeader currentPage="dashboard" user={user} />
 
       <main>
-        <h1>Welcome, {session.user.name}</h1>
-        <p>You are signed in as {session.user.email}.</p>
+        <h1>{translate(locale, "dashboard.welcome", { name: session.user.name })}</h1>
+        <p>{translate(locale, "dashboard.signedInAs", { email: session.user.email })}</p>
 
         {!user.householdId ? (
-          <HouseholdSetup />
+          <HouseholdSetup locale={locale} />
         ) : !household ? (
           <section>
-            <h2>Your household</h2>
-            <p>The connected household could not be found.</p>
+            <h2>{translate(locale, "dashboard.yourHousehold")}</h2>
+            <p>{translate(locale, "dashboard.householdMissing")}</p>
           </section>
         ) : (
           <>
             <section>
               <h2>{household.name}</h2>
               <dl>
-                <dt>Household ID</dt>
+                <dt>{translate(locale, "household.id")}</dt>
                 <dd>{household._id.toHexString()}</dd>
 
-                <dt>Your role</dt>
-                <dd>{user.role === "admin" ? "Admin" : "Member"}</dd>
+                <dt>{translate(locale, "dashboard.yourRole")}</dt>
+                <dd>{translate(locale, user.role === "admin" ? "common.admin" : "common.member")}</dd>
 
-                <dt>Participating members</dt>
+                <dt>{translate(locale, "dashboard.participatingMembers")}</dt>
                 <dd>{participatingMemberCount}</dd>
               </dl>
 
-              <h3 id="house-rules">House rules</h3>
-              <p>{household.rules || "No house rules have been added yet."}</p>
+              <h3 id="house-rules">{translate(locale, "dashboard.houseRules")}</h3>
+              <p>{household.rules || translate(locale, "dashboard.noRules")}</p>
               {houseRulesMessage ? (
                 <p aria-live="polite">{houseRulesMessage}</p>
               ) : null}
 
               {user.role === "admin" ? (
                 <details open={houseRulesUpdateFailed}>
-                  <summary>Edit house rules</summary>
+                  <summary>{translate(locale, "dashboard.editRules")}</summary>
                   <form action={updateHouseholdRulesAction}>
                     <p>
-                      <label htmlFor="household-rules">House rules</label>
+                      <label htmlFor="household-rules">{translate(locale, "dashboard.houseRules")}</label>
                       <textarea
                         defaultValue={household.rules || ""}
                         id="household-rules"
@@ -174,29 +187,28 @@ export default async function DashboardPage({ searchParams }) {
                     </p>
                     <p>
                       <small>
-                        Enter up to 2,000 characters, or leave this empty to
-                        remove the current rules.
+                        {translate(locale, "dashboard.rulesHelp")}
                       </small>
                     </p>
-                    <button type="submit">Save house rules</button>
+                    <button type="submit">{translate(locale, "dashboard.saveRules")}</button>
                   </form>
                 </details>
               ) : null}
             </section>
 
             <section>
-              <h2>Household members</h2>
+              <h2>{translate(locale, "dashboard.members")}</h2>
               <ul>
                 {members.map((member) => (
                   <li key={member._id.toHexString()}>
                     <strong>{member.name}</strong>
                     {" — "}
-                    {member.role === "admin" ? "Admin" : "Member"}
+                    {translate(locale, member.role === "admin" ? "common.admin" : "common.member")}
                     {member.participatesAsMember === false ? (
-                      " — Does not participate in chores or ratings"
+                      ` — ${translate(locale, "dashboard.notParticipating")}`
                     ) : (
                       <>
-                        {" — Rating "}
+                        {` — ${translate(locale, "common.rating")} `}
                         {typeof member.rating === "number" ? member.rating : 50}
                       </>
                     )}
@@ -206,25 +218,27 @@ export default async function DashboardPage({ searchParams }) {
             </section>
 
             <section>
-              <h2>Weekly chores</h2>
+              <h2>{translate(locale, "dashboard.weeklyChores")}</h2>
               <ChoreList
                 chores={weeklyChores}
-                emptyMessage="No weekly chores have been assigned."
+                emptyMessage={translate(locale, "dashboard.noWeeklyChores")}
+                locale={locale}
                 members={members}
               />
             </section>
 
             <section>
-              <h2>Monthly chores</h2>
+              <h2>{translate(locale, "dashboard.monthlyChores")}</h2>
               <ChoreList
                 chores={monthlyChores}
-                emptyMessage="No monthly chores have been assigned."
+                emptyMessage={translate(locale, "dashboard.noMonthlyChores")}
+                locale={locale}
                 members={members}
               />
             </section>
 
             <section>
-              <h2>Recent notice-board posts</h2>
+              <h2>{translate(locale, "dashboard.recentPosts")}</h2>
 
               {recentPosts.length ? (
                 <ul>
@@ -239,21 +253,28 @@ export default async function DashboardPage({ searchParams }) {
                       </strong>
                       <p>{post.content}</p>
                       <small>
-                        Posted by {getMemberName(members, post.userId)} on{" "}
-                        {formatDate(post.createdAt)}
+                        {translate(locale, "dashboard.postedBy", {
+                          name: getMemberName(members, post.userId, translate(locale, "common.unknownMember")),
+                          date: formatDate(post.createdAt, locale),
+                        })}
                         {" — "}
-                        {post.commentCount}{" "}
-                        {post.commentCount === 1 ? "comment" : "comments"}
+                        {translate(
+                          locale,
+                          post.commentCount === 1
+                            ? "dashboard.commentCount"
+                            : "dashboard.commentsCount",
+                          { count: post.commentCount },
+                        )}
                       </small>
                     </li>
                   ))}
                 </ul>
               ) : (
-                <p>No notice-board posts have been created.</p>
+                <p>{translate(locale, "dashboard.noPosts")}</p>
               )}
 
               <p>
-                <Link href="/notice-board">View the full Notice Board</Link>
+                <Link href="/notice-board">{translate(locale, "dashboard.viewNoticeBoard")}</Link>
               </p>
             </section>
           </>

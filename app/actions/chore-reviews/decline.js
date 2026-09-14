@@ -89,7 +89,8 @@ export async function declineChoreCompletionAction(formData) {
     user: reviewedUser,
     settingName: "choreCompletionReviews",
     type: "chore_completion_declined",
-    message: `Your completion for "${chore.description}" was declined: ${reason}`,
+    messageKey: "notifications.choreDeclined",
+    messageParams: { description: chore.description, reason },
   });
 
   refreshChoreReviewPages();
