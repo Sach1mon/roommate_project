@@ -14,6 +14,8 @@ import { translate } from "@/lib/i18n/translate.js";
 import { formatDate, getMemberName } from "@/lib/utils/display.js";
 import { getMentionHandle } from "@/lib/utils/mentions.js";
 
+import styles from "./page.module.css";
+
 const noticeMessageCodes = new Set([
   "comment-created",
   "comment-invalid",
@@ -83,7 +85,7 @@ export default async function NoticeBoardPage({ searchParams }) {
     <>
       <AppHeader currentPage="notice-board" user={user} />
 
-      <main>
+      <main className={styles.noticeBoardPage} data-notice-board>
         <h1>{translate(locale, "notice.title")}</h1>
         <p>{translate(locale, "notice.sharedWith", { household: household.name })}</p>
 

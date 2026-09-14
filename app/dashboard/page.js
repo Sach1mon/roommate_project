@@ -15,6 +15,7 @@ import {
 } from "@/lib/utils/display.js";
 
 import HouseholdSetup from "./household-setup.js";
+import styles from "./page.module.css";
 
 const houseRulesResultCodes = new Set([
   "error",
@@ -32,26 +33,31 @@ export async function generateMetadata() {
 
 function ChoreList({ chores, emptyMessage, locale, members }) {
   if (!chores.length) {
-    return <p>{emptyMessage}</p>;
+    return <p className={styles.emptyState}>{emptyMessage}</p>;
   }
 
   return (
-    <ul>
+    <ul className={styles.choreList}>
       {chores.map((chore) => (
-        <li key={chore._id.toHexString()}>
-          <strong>{chore.description}</strong>
-          <br />
-          {translate(locale, "dashboard.assignedTo", {
-            name: getMemberName(
-              members,
-              chore.user,
-              translate(locale, "dashboard.unassigned"),
-            ),
-          })}
-          {" — "}
-          {getChoreStatusLabel(chore.status, locale)}
-          {` — ${translate(locale, "common.due")} `}
-          {formatDate(chore.deadline, locale)}
+        <li className={styles.choreItem} key={chore._id.toHexString()}>
+          <div>
+            <strong className={styles.choreTitle}>{chore.description}</strong>
+            <div className={styles.choreDetails}>
+              {translate(locale, "dashboard.assignedTo", {
+                name: getMemberName(
+                  members,
+                  chore.user,
+                  translate(locale, "dashboard.unassigned"),
+                ),
+              })}
+            </div>
+          </div>
+          <div className={styles.choreMeta}>
+            <span>{`${translate(locale, "common.due")} ${formatDate(chore.deadline, locale)}`}</span>
+            <span className={styles.choreStatus}>
+              {getChoreStatusLabel(chore.status, locale)}
+            </span>
+          </div>
         </li>
       ))}
     </ul>
@@ -139,21 +145,97 @@ export default async function DashboardPage({ searchParams }) {
     <>
       <AppHeader currentPage="dashboard" user={user} />
 
-      <main>
-        <h1>{translate(locale, "dashboard.welcome", { name: session.user.name })}</h1>
-        <p>{translate(locale, "dashboard.signedInAs", { email: session.user.email })}</p>
+      <main className={styles.dashboardMain} data-dashboard>
+        <section className={styles.dashboardIntro}>
+          <div>
+            <h1>{translate(locale, "dashboard.welcome", { name: session.user.name })}</h1>
+            <p>{translate(locale, "dashboard.signedInAs", { email: session.user.email })}</p>
+          </div>
+          {household ? (
+            <div className={styles.householdOverview}>
+              <span>{household.name}</span>
+              <span>{`${translate(locale, "dashboard.participatingMembers")}: ${participatingMemberCount}`}</span>
+            </div>
+          ) : null}
+        </section>
 
         {!user.householdId ? (
-          <HouseholdSetup locale={locale} />
+          <section className={`${styles.dashboardCard} ${styles.setupCard}`}>
+            <HouseholdSetup locale={locale} />
+          </section>
         ) : !household ? (
-          <section>
+          <section className={styles.dashboardCard}>
             <h2>{translate(locale, "dashboard.yourHousehold")}</h2>
-            <p>{translate(locale, "dashboard.householdMissing")}</p>
+            <p className={styles.emptyState}>{translate(locale, "dashboard.householdMissing")}</p>
           </section>
         ) : (
-          <>
-            <section>
-              <h2>{household.name}</h2>
+          <div className={styles.dashboardGrid}>
+            <section className={`${styles.dashboardCard} ${styles.choresCard}`}>
+              <div className={styles.cardHeading}>
+                <div>
+                  <h2>{translate(locale, "dashboard.weeklyChores")}</h2>
+                  <p>{translate(locale, "dashboard.noWeeklyChores")}</p>
+                </div>
+              </div>
+              <div className={styles.choreColumns}>
+                <div>
+                  <h3>{translate(locale, "dashboard.weeklyChores")}</h3>
+                  <ChoreList
+                    chores={weeklyChores}
+                    emptyMessage={translate(locale, "dashboard.noWeeklyChores")}
+                    locale={locale}
+                    members={members}
+                  />
+                </div>
+                <div>
+                  <h3>{translate(locale, "dashboard.monthlyChores")}</h3>
+                  <ChoreList
+                    chores={monthlyChores}
+                    emptyMessage={translate(locale, "dashboard.noMonthlyChores")}
+                    locale={locale}
+                    members={members}
+                  />
+                </div>
+              </div>
+            </section>
+
+            <section className={`${styles.dashboardCard} ${styles.membersCard}`}>
+              <div className={styles.cardHeading}>
+                <div>
+                  <h2>{translate(locale, "dashboard.members")}</h2>
+                  <p>{translate(locale, "dashboard.participatingMembers")}</p>
+                </div>
+              </div>
+              <ul className={styles.memberList}>
+                {members.map((member) => (
+                  <li className={styles.memberItem} key={member._id.toHexString()}>
+                    <span className={styles.memberAvatar}>
+                      {member.name.slice(0, 1)}
+                    </span>
+                    <div>
+                      <strong className={styles.memberName}>{member.name}</strong>
+                      <span className={styles.memberDetails}>
+                        {translate(locale, member.role === "admin" ? "common.admin" : "common.member")}
+                        {member.participatesAsMember === false
+                          ? ` · ${translate(locale, "dashboard.notParticipating")}`
+                          : ` · ${translate(locale, "common.rating")} ${
+                              typeof member.rating === "number" ? member.rating : 50
+                            }`}
+                      </span>
+                    </div>
+                    <span aria-hidden="true" className={styles.memberArrow}>›</span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+
+            <section className={`${styles.dashboardCard} ${styles.rulesCard}`}>
+              <div className={styles.cardHeading}>
+                <div>
+                  <h2>{translate(locale, "dashboard.houseRules")}</h2>
+                  <p>{household.name}</p>
+                </div>
+              </div>
               <dl>
                 <dt>{translate(locale, "household.id")}</dt>
                 <dd>{household._id.toHexString()}</dd>
@@ -165,8 +247,9 @@ export default async function DashboardPage({ searchParams }) {
                 <dd>{participatingMemberCount}</dd>
               </dl>
 
-              <h3 id="house-rules">{translate(locale, "dashboard.houseRules")}</h3>
-              <p>{household.rules || translate(locale, "dashboard.noRules")}</p>
+              <p className={styles.rulesText} id="house-rules">
+                {household.rules || translate(locale, "dashboard.noRules")}
+              </p>
               {houseRulesMessage ? (
                 <p aria-live="polite">{houseRulesMessage}</p>
               ) : null}
@@ -196,54 +279,18 @@ export default async function DashboardPage({ searchParams }) {
               ) : null}
             </section>
 
-            <section>
-              <h2>{translate(locale, "dashboard.members")}</h2>
-              <ul>
-                {members.map((member) => (
-                  <li key={member._id.toHexString()}>
-                    <strong>{member.name}</strong>
-                    {" — "}
-                    {translate(locale, member.role === "admin" ? "common.admin" : "common.member")}
-                    {member.participatesAsMember === false ? (
-                      ` — ${translate(locale, "dashboard.notParticipating")}`
-                    ) : (
-                      <>
-                        {` — ${translate(locale, "common.rating")} `}
-                        {typeof member.rating === "number" ? member.rating : 50}
-                      </>
-                    )}
-                  </li>
-                ))}
-              </ul>
-            </section>
-
-            <section>
-              <h2>{translate(locale, "dashboard.weeklyChores")}</h2>
-              <ChoreList
-                chores={weeklyChores}
-                emptyMessage={translate(locale, "dashboard.noWeeklyChores")}
-                locale={locale}
-                members={members}
-              />
-            </section>
-
-            <section>
-              <h2>{translate(locale, "dashboard.monthlyChores")}</h2>
-              <ChoreList
-                chores={monthlyChores}
-                emptyMessage={translate(locale, "dashboard.noMonthlyChores")}
-                locale={locale}
-                members={members}
-              />
-            </section>
-
-            <section>
-              <h2>{translate(locale, "dashboard.recentPosts")}</h2>
+            <section className={`${styles.dashboardCard} ${styles.postsCard}`}>
+              <div className={styles.cardHeading}>
+                <div>
+                  <h2>{translate(locale, "dashboard.recentPosts")}</h2>
+                  <p>{translate(locale, "header.noticeBoard")}</p>
+                </div>
+              </div>
 
               {recentPosts.length ? (
-                <ul>
+                <ul className={styles.postList}>
                   {recentPosts.map((post) => (
-                    <li key={post._id.toHexString()}>
+                    <li className={styles.postItem} key={post._id.toHexString()}>
                       <strong>
                         <Link
                           href={`/notice-board?post=${post._id.toHexString()}`}
@@ -270,14 +317,14 @@ export default async function DashboardPage({ searchParams }) {
                   ))}
                 </ul>
               ) : (
-                <p>{translate(locale, "dashboard.noPosts")}</p>
+                <p className={styles.emptyState}>{translate(locale, "dashboard.noPosts")}</p>
               )}
 
-              <p>
+              <p className={styles.noticeLink}>
                 <Link href="/notice-board">{translate(locale, "dashboard.viewNoticeBoard")}</Link>
               </p>
             </section>
-          </>
+          </div>
         )}
       </main>
     </>

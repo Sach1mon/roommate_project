@@ -17,6 +17,7 @@ import AdminReviews from "./admin-reviews.js";
 import PersonalChores from "./personal-chores.js";
 import RatingRequests from "./rating-requests.js";
 import WeeklyActivityHistory from "./weekly-activity-history.js";
+import styles from "./page.module.css";
 
 export async function generateMetadata() {
   const locale = await getLocale();
@@ -155,7 +156,7 @@ export default async function MyPage({ searchParams }) {
     <>
       <AppHeader currentPage="my-page" user={user} />
 
-      <main>
+      <main className={styles.myPage} data-my-page>
         <h1>{translate(locale, isAdmin ? "myPage.adminPage" : "myPage.title")}</h1>
         <dl>
           <dt>{translate(locale, "common.name")}</dt>

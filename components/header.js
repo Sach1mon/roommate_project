@@ -5,6 +5,8 @@ import { markNotificationReadAction } from "@/app/actions/notifications.js";
 import { translate, translateNotification } from "@/lib/i18n/translate.js";
 import LocaleSwitcher from "@/components/locale-switcher.js";
 
+import styles from "./header.module.css";
+
 const navigationLinks = [
   { href: "/dashboard", labelKey: "header.dashboard", page: "dashboard" },
   { href: "/my-page", labelKey: "header.myPage", page: "my-page" },
@@ -30,9 +32,12 @@ export default function Header({
   locale,
 }) {
   return (
-    <header>
-      <nav aria-label={translate(locale, "header.primaryNavigation")}>
-        <strong>{translate(locale, "common.roommate")}</strong>
+    <header className={styles.siteHeader}>
+      <nav
+        aria-label={translate(locale, "header.primaryNavigation")}
+        className={styles.primaryNav}
+      >
+        <strong className={styles.brand}>{translate(locale, "common.roommate")}</strong>
 
         {navigationLinks.map((link) => (
           <Link
@@ -45,15 +50,21 @@ export default function Header({
         ))}
       </nav>
 
-      <nav aria-label={translate(locale, "header.accountNavigation")}>
+      <nav
+        aria-label={translate(locale, "header.accountNavigation")}
+        className={styles.accountNav}
+      >
         <LocaleSwitcher locale={locale} />
-        <details>
+        <details className={styles.notificationMenu}>
           <summary>
             {translate(locale, "header.notifications")}
             {unreadCount ? ` (${unreadCount})` : ""}
           </summary>
 
-          <section aria-label={translate(locale, "header.notifications")}>
+          <section
+            aria-label={translate(locale, "header.notifications")}
+            className={styles.notificationPanel}
+          >
             <h2>{translate(locale, "header.notifications")}</h2>
             {notifications.length ? (
               <ul>
@@ -82,14 +93,16 @@ export default function Header({
           </section>
         </details>
 
-        <details>
+        <details className={styles.profileMenu}>
           <summary>{userName}</summary>
-          <p>
-            <Link href="/settings">{translate(locale, "header.settings")}</Link>
-          </p>
-          <form action={signOutAction}>
-            <button type="submit">{translate(locale, "header.logOut")}</button>
-          </form>
+          <div className={styles.profilePanel}>
+            <p>
+              <Link href="/settings">{translate(locale, "header.settings")}</Link>
+            </p>
+            <form action={signOutAction}>
+              <button type="submit">{translate(locale, "header.logOut")}</button>
+            </form>
+          </div>
         </details>
       </nav>
     </header>

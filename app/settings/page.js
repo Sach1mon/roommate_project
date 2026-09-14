@@ -14,6 +14,8 @@ import {
   getVisibleNotificationSettingGroups,
 } from "@/lib/utils/notification-settings.js";
 
+import styles from "./page.module.css";
+
 const accountMessageCodes = new Set([
   "email-invalid",
   "email-same",
@@ -51,7 +53,7 @@ export default async function SettingsPage({ searchParams }) {
     <>
       <AppHeader currentPage="settings" user={user} />
 
-      <main>
+      <main className={styles.settingsPage} data-settings-page>
         <h1>{translate(locale, "settings.title")}</h1>
 
         <section aria-labelledby="account-settings-heading">
