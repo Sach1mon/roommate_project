@@ -1,0 +1,296 @@
+.siteHeader {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  min-height: 4.9rem;
+  padding: 0.7rem max(1.5rem, calc((100vw - 90rem) / 2));
+  background: rgba(255, 255, 255, 0.9);
+  border-bottom: 1px solid #d9ebe8;
+  box-shadow: 0 1px 0 rgba(26, 77, 80, 0.03);
+  backdrop-filter: blur(18px);
+}
+
+.primaryNav,
+.accountNav {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.primaryNav {
+  min-width: 0;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  margin-right: 1.1rem;
+  color: #174c57;
+  font-size: 1.1rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+}
+
+.brand::before {
+  display: inline-grid;
+  width: 2rem;
+  height: 2rem;
+  margin-right: 0.55rem;
+  place-items: center;
+  color: #ffffff;
+  content: "⌂";
+  font-size: 1.45rem;
+  line-height: 1;
+  background: #176f68;
+  border-radius: 0.55rem 0.55rem 0.25rem 0.25rem;
+}
+
+.primaryNav a {
+  position: relative;
+  padding: 1.45rem 0.9rem 1.25rem;
+  color: #385d69;
+  font-size: 0.95rem;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.primaryNav a:hover,
+.primaryNav a[aria-current="page"] {
+  color: #16866d;
+}
+
+.primaryNav a[aria-current="page"]::after {
+  position: absolute;
+  right: 0.65rem;
+  bottom: 0.2rem;
+  left: 0.65rem;
+  height: 2px;
+  content: "";
+  background: #35a987;
+  border-radius: 999px;
+}
+
+.accountNav {
+  justify-content: flex-end;
+  flex-shrink: 0;
+}
+
+.accountNav > form {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  margin: 0 0.35rem 0 0;
+  color: #66808a;
+  font-size: 0.75rem;
+}
+
+.accountNav > form label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
+
+.accountNav > form select,
+.accountNav > form button {
+  min-height: auto;
+  padding: 0.32rem 0.45rem;
+  margin: 0;
+  color: #52717b;
+  font-size: 0.75rem;
+  line-height: 1.15;
+  background: #f3faf8;
+  border: 1px solid #dcece8;
+  border-radius: 0.45rem;
+}
+
+.accountNav > form button {
+  color: #176f68;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.notificationMenu,
+.profileMenu {
+  position: relative;
+  padding: 0;
+  margin: 0;
+  background: transparent;
+  border: 0;
+}
+
+.notificationMenu > summary,
+.profileMenu > summary {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.6rem 0.75rem;
+  color: #234d5c;
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+  list-style: none;
+  background: #ffffff;
+  border: 1px solid transparent;
+  border-radius: 999px;
+}
+
+.notificationMenu > summary::-webkit-details-marker,
+.profileMenu > summary::-webkit-details-marker {
+  display: none;
+}
+
+.notificationMenu > summary::before {
+  content: "♧";
+  color: #176f68;
+  font-size: 1.2rem;
+}
+
+.notificationMenu > summary:hover,
+.profileMenu > summary:hover,
+.notificationMenu[open] > summary,
+.profileMenu[open] > summary {
+  background: #f1faf8;
+  border-color: #d6ebe6;
+}
+
+.notificationPanel,
+.profilePanel {
+  position: absolute;
+  top: calc(100% + 0.55rem);
+  right: 0;
+  width: min(23rem, calc(100vw - 2rem));
+  max-height: min(28rem, calc(100vh - 6rem));
+  padding: 1rem;
+  overflow: auto;
+  background: #ffffff;
+  border: 1px solid #dbece8;
+  border-radius: 0.9rem;
+  box-shadow: 0 1.1rem 2.5rem rgba(20, 69, 72, 0.14);
+}
+
+.notificationPanel h2 {
+  margin: 0 0 0.8rem;
+  color: #174c57;
+  font-size: 1rem;
+}
+
+.notificationPanel ul {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.notificationPanel li {
+  padding: 0.75rem 0;
+  border-bottom: 1px solid #e5f0ed;
+}
+
+.notificationPanel li:last-child {
+  border-bottom: 0;
+}
+
+.notificationPanel p {
+  margin: 0 0 0.25rem;
+  color: #2d5360;
+  font-size: 0.83rem;
+}
+
+.notificationPanel small {
+  color: #78919a;
+  font-size: 0.72rem;
+}
+
+.notificationPanel form {
+  margin: 0.45rem 0 0;
+}
+
+.notificationPanel button {
+  padding: 0.35rem 0.55rem;
+  font-size: 0.72rem;
+  background: #ebf8f3;
+  border-color: #bde4d8;
+  color: #167660;
+}
+
+.profilePanel {
+  width: 10.5rem;
+}
+
+.profilePanel p,
+.profilePanel form {
+  margin: 0;
+}
+
+.profilePanel a,
+.profilePanel button {
+  display: block;
+  width: 100%;
+  padding: 0.6rem 0.3rem;
+  color: #284f5c;
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-align: left;
+  background: transparent;
+  border: 0;
+}
+
+.profilePanel button {
+  cursor: pointer;
+  border-top: 1px solid #e5f0ed;
+}
+
+.profilePanel a:hover,
+.profilePanel button:hover {
+  color: #16866d;
+}
+
+@media (max-width: 760px) {
+  .siteHeader {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 0.3rem;
+    padding: 0.7rem 1rem;
+  }
+
+  .primaryNav,
+  .accountNav {
+    width: 100%;
+  }
+
+  .primaryNav {
+    flex-wrap: wrap;
+  }
+
+  .brand {
+    width: 100%;
+    margin: 0 0 0.1rem;
+  }
+
+  .primaryNav a {
+    padding: 0.45rem 0.55rem 0.7rem;
+  }
+
+  .accountNav {
+    justify-content: space-between;
+  }
+}
+
+@media (max-width: 450px) {
+  .accountNav > form {
+    display: none;
+  }
+
+  .notificationMenu > summary,
+  .profileMenu > summary {
+    padding: 0.45rem 0.55rem;
+    font-size: 0.8rem;
+  }
+}

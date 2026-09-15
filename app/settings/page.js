@@ -7,34 +7,43 @@ import {
 } from "@/app/actions/settings.js";
 import AppHeader from "@/components/app-header.js";
 import { requireCurrentUser } from "@/lib/current-user.js";
+import { getLocale } from "@/lib/i18n/get-locale.js";
+import { translate } from "@/lib/i18n/translate.js";
 import {
   getNotificationSettings,
   getVisibleNotificationSettingGroups,
 } from "@/lib/utils/notification-settings.js";
 
-export const metadata = {
-  title: "Settings | Roommate",
-};
+import styles from "./page.module.css";
 
-const accountMessages = {
-  "email-invalid": "Enter a valid email address.",
-  "email-same": "That is already your email address.",
-  "email-error": "Your email could not be changed. Try again.",
-  "email-unavailable": "That email address could not be used.",
-  "email-updated": "Your email address was updated.",
-  "password-invalid": "Enter your current password and matching new passwords.",
-  "password-error": "Your password could not be changed. Check your current password and try again.",
-  "password-updated": "Your password was updated. Other signed-in sessions were closed.",
-};
+const accountMessageCodes = new Set([
+  "email-invalid",
+  "email-same",
+  "email-error",
+  "email-unavailable",
+  "email-updated",
+  "password-invalid",
+  "password-error",
+  "password-updated",
+]);
+
+export async function generateMetadata() {
+  const locale = await getLocale();
+
+  return { title: translate(locale, "metadata.settings") };
+}
 
 export default async function SettingsPage({ searchParams }) {
   await connection();
 
   const { user } = await requireCurrentUser();
+  const locale = await getLocale();
 
   const query = await searchParams;
   const accountMessage =
-    typeof query?.account === "string" ? accountMessages[query.account] : "";
+    typeof query?.account === "string" && accountMessageCodes.has(query.account)
+      ? translate(locale, `settings.${query.account}`)
+      : "";
   const notificationSettings = getNotificationSettings(
     user.notificationSettings,
   );
@@ -44,18 +53,18 @@ export default async function SettingsPage({ searchParams }) {
     <>
       <AppHeader currentPage="settings" user={user} />
 
-      <main>
-        <h1>Settings</h1>
+      <main className={styles.settingsPage} data-settings-page>
+        <h1>{translate(locale, "settings.title")}</h1>
 
         <section aria-labelledby="account-settings-heading">
-          <h2 id="account-settings-heading">Account</h2>
+          <h2 id="account-settings-heading">{translate(locale, "settings.account")}</h2>
           {accountMessage ? <p aria-live="polite">{accountMessage}</p> : null}
 
           <article>
-            <h3>Email address</h3>
+            <h3>{translate(locale, "settings.emailAddress")}</h3>
             <form action={updateEmailAction}>
               <p>
-                <label htmlFor="email">Email address</label>
+                <label htmlFor="email">{translate(locale, "settings.emailAddress")}</label>
                 <input
                   defaultValue={user.email}
                   id="email"
@@ -67,22 +76,21 @@ export default async function SettingsPage({ searchParams }) {
               {user.emailVerified ? (
                 <p>
                   <small>
-                    Email changes for verified accounts will be available after
-                    email delivery is configured.
+                    {translate(locale, "settings.emailVerifiedHelp")}
                   </small>
                 </p>
               ) : null}
               <button disabled={user.emailVerified} type="submit">
-                Update email
+                {translate(locale, "settings.updateEmail")}
               </button>
             </form>
           </article>
 
           <article>
-            <h3>Password</h3>
+            <h3>{translate(locale, "common.password")}</h3>
             <form action={updatePasswordAction}>
               <p>
-                <label htmlFor="current-password">Current password</label>
+                <label htmlFor="current-password">{translate(locale, "settings.currentPassword")}</label>
                 <input
                   autoComplete="current-password"
                   id="current-password"
@@ -92,7 +100,7 @@ export default async function SettingsPage({ searchParams }) {
                 />
               </p>
               <p>
-                <label htmlFor="new-password">New password</label>
+                <label htmlFor="new-password">{translate(locale, "settings.newPassword")}</label>
                 <input
                   autoComplete="new-password"
                   id="new-password"
@@ -103,7 +111,7 @@ export default async function SettingsPage({ searchParams }) {
                 />
               </p>
               <p>
-                <label htmlFor="confirm-password">Confirm new password</label>
+                <label htmlFor="confirm-password">{translate(locale, "settings.confirmPassword")}</label>
                 <input
                   autoComplete="new-password"
                   id="confirm-password"
@@ -113,22 +121,22 @@ export default async function SettingsPage({ searchParams }) {
                   type="password"
                 />
               </p>
-              <button type="submit">Update password</button>
+              <button type="submit">{translate(locale, "settings.updatePassword")}</button>
             </form>
           </article>
         </section>
 
         <section aria-labelledby="notification-settings-heading">
-          <h2 id="notification-settings-heading">Notifications</h2>
+          <h2 id="notification-settings-heading">{translate(locale, "settings.notifications")}</h2>
           {query?.notifications === "updated" ? (
-            <p aria-live="polite">Your notification preferences were updated.</p>
+            <p aria-live="polite">{translate(locale, "settings.notificationsUpdated")}</p>
           ) : null}
-          <p>Choose which optional bell notifications you receive.</p>
+          <p>{translate(locale, "settings.notificationsHelp")}</p>
 
           <form action={updateNotificationSettingsAction}>
             {settingGroups.user.length ? (
               <fieldset>
-                <legend>Your activity</legend>
+                <legend>{translate(locale, "settings.yourActivity")}</legend>
                 {settingGroups.user.map((setting) => (
                   <p key={setting.key}>
                     <label>
@@ -137,10 +145,10 @@ export default async function SettingsPage({ searchParams }) {
                         name={setting.key}
                         type="checkbox"
                       />
-                      {setting.label}
+                      {translate(locale, setting.labelKey)}
                     </label>
                     <br />
-                    <small>{setting.description}</small>
+                    <small>{translate(locale, setting.descriptionKey)}</small>
                   </p>
                 ))}
               </fieldset>
@@ -148,7 +156,7 @@ export default async function SettingsPage({ searchParams }) {
 
             {settingGroups.administrator.length ? (
               <fieldset>
-                <legend>Administrator activity</legend>
+                <legend>{translate(locale, "settings.adminActivity")}</legend>
                 {settingGroups.administrator.map((setting) => (
                   <p key={setting.key}>
                     <label>
@@ -157,17 +165,17 @@ export default async function SettingsPage({ searchParams }) {
                         name={setting.key}
                         type="checkbox"
                       />
-                      {setting.label}
+                      {translate(locale, setting.labelKey)}
                     </label>
                     <br />
-                    <small>{setting.description}</small>
+                    <small>{translate(locale, setting.descriptionKey)}</small>
                   </p>
                 ))}
               </fieldset>
             ) : null}
 
             <fieldset>
-              <legend>Notice board</legend>
+              <legend>{translate(locale, "settings.noticeBoard")}</legend>
               {settingGroups.household.map((setting) => (
                 <p key={setting.key}>
                   <label>
@@ -176,23 +184,22 @@ export default async function SettingsPage({ searchParams }) {
                       name={setting.key}
                       type="checkbox"
                     />
-                    {setting.label}
+                    {translate(locale, setting.labelKey)}
                   </label>
                   <br />
-                  <small>{setting.description}</small>
+                  <small>{translate(locale, setting.descriptionKey)}</small>
                 </p>
               ))}
               <p>
-                <strong>Mentions are always on.</strong>
+                <strong>{translate(locale, "settings.mentionsOn")}</strong>
                 <br />
                 <small>
-                  You will always receive a notification when someone mentions
-                  you with @username.
+                  {translate(locale, "settings.mentionsHelp")}
                 </small>
               </p>
             </fieldset>
 
-            <button type="submit">Save notification preferences</button>
+            <button type="submit">{translate(locale, "settings.saveNotifications")}</button>
           </form>
         </section>
       </main>

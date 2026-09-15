@@ -1,16 +1,15 @@
 import { updateAdminParticipationAction } from "@/app/actions/household-participation.js";
+import { translate } from "@/lib/i18n/translate.js";
 
 export default function AdminParticipation({
   feedbackMessage,
+  locale,
   participatesAsMember,
 }) {
   return (
     <section id="household-participation">
-      <h2>Household participation</h2>
-      <p>
-        Administrators can manage the household without participating in chores
-        or roommate ratings.
-      </p>
+      <h2>{translate(locale, "myPage.participation")}</h2>
+      <p>{translate(locale, "participation.description")}</p>
 
       {feedbackMessage ? <p role="status">{feedbackMessage}</p> : null}
 
@@ -21,20 +20,20 @@ export default function AdminParticipation({
           value={participatesAsMember ? "false" : "true"}
         />
         <button type="submit">
-          {participatesAsMember
-            ? "Stop participating as a member"
-            : "Start participating as a member"}
+          {translate(
+            locale,
+            participatesAsMember ? "participation.stop" : "participation.start",
+          )}
         </button>
       </form>
 
       {participatesAsMember ? (
         <small>
-          You can receive chores and participate in roommate ratings.
+          {translate(locale, "participation.activeHelp")}
         </small>
       ) : (
         <small>
-          You retain all administrator permissions but cannot receive chores or
-          participate in roommate ratings.
+          {translate(locale, "participation.inactiveHelp")}
         </small>
       )}
     </section>

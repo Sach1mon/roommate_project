@@ -1,20 +1,16 @@
 import { createRatingRequestAction } from "@/app/actions/rating-requests/create.js";
+import { translate } from "@/lib/i18n/translate.js";
 import { formatDate, getMemberName } from "@/lib/utils/display.js";
 import {
   canSubmitRatingRequest,
   getNextRatingRequestDate,
 } from "@/lib/utils/rating-request.js";
 
-const statusLabels = {
-  approved: "Approved",
-  declined: "Declined",
-  pending: "Pending administrator review",
-};
-
 export default function RatingRequests({
   activeCooldowns,
   currentUserId,
   feedbackMessage,
+  locale,
   members,
   requests,
 }) {
@@ -47,21 +43,18 @@ export default function RatingRequests({
 
   return (
     <section id="rating-requests">
-      <h2>Roommate reviews</h2>
-      <p>
-        Submit one review for each roommate every seven days. An administrator
-        must approve it before it changes a roommate&apos;s rating.
-      </p>
+      <h2>{translate(locale, "ratingRequests.title")}</h2>
+      <p>{translate(locale, "ratingRequests.description")}</p>
 
       {feedbackMessage ? <p role="status">{feedbackMessage}</p> : null}
 
       {availableRatingTargets.length ? (
         <form action={createRatingRequestAction}>
           <p>
-            <label htmlFor="rated-user">Roommate</label>
+            <label htmlFor="rated-user">{translate(locale, "ratingRequests.roommate")}</label>
             <select defaultValue="" id="rated-user" name="ratedUserId" required>
               <option disabled value="">
-                Choose a roommate
+                {translate(locale, "ratingRequests.choose")}
               </option>
               {ratingTargets.map((member) => {
                 const memberId = member._id.toHexString();
@@ -77,9 +70,11 @@ export default function RatingRequests({
                     value={memberId}
                   >
                     {member.name}
-                    {member.role === "admin" ? " (Admin)" : ""}
+                    {member.role === "admin" ? translate(locale, "ratingRequests.adminSuffix") : ""}
                     {availableAt
-                      ? ` — available ${formatDate(availableAt)}`
+                      ? ` — ${translate(locale, "ratingRequests.available", {
+                          date: formatDate(availableAt, locale),
+                        })}`
                       : ""}
                   </option>
                 );
@@ -88,7 +83,7 @@ export default function RatingRequests({
           </p>
 
           <p>
-            <label htmlFor="roommate-rating">Rating from 1 to 10</label>
+            <label htmlFor="roommate-rating">{translate(locale, "reviews.ratingLabel")}</label>
             <input
               id="roommate-rating"
               max="10"
@@ -101,7 +96,7 @@ export default function RatingRequests({
           </p>
 
           <p>
-            <label htmlFor="roommate-review-message">Review message</label>
+            <label htmlFor="roommate-review-message">{translate(locale, "reviews.message")}</label>
             <textarea
               id="roommate-review-message"
               maxLength={500}
@@ -111,38 +106,44 @@ export default function RatingRequests({
             />
           </p>
 
-          <button type="submit">Submit roommate review</button>
+          <button type="submit">{translate(locale, "ratingRequests.submit")}</button>
         </form>
       ) : !ratingTargets.length ? (
-        <p>No other participating household member is available to review.</p>
+        <p>{translate(locale, "ratingRequests.noTarget")}</p>
       ) : (
         <p>
-          You can review another roommate
           {nextAvailableDate
-            ? ` on ${formatDate(nextAvailableDate)}`
-            : " after the seven-day cooldown"}
-          .
+            ? translate(locale, "ratingRequests.nextOn", {
+                date: formatDate(nextAvailableDate, locale),
+              })
+            : translate(locale, "ratingRequests.afterCooldown")}
         </p>
       )}
 
-      <h3>Your recent review requests</h3>
+      <h3>{translate(locale, "ratingRequests.recent")}</h3>
       {requests.length ? (
         <ul>
           {requests.map((request) => (
             <li key={request._id.toHexString()}>
               <strong>
-                {getMemberName(members, request.ratedUser)}: {request.rating}/10
+                {getMemberName(members, request.ratedUser, translate(locale, "common.unknownMember"))}: {request.rating}/10
               </strong>
               <p>{request.message}</p>
               <small>
-                {statusLabels[request.status] || request.status} — submitted on{" "}
-                {formatDate(request.createdAt)}
+                {translate(locale, "ratingRequests.statusDate", {
+                  status: ["approved", "declined", "pending"].includes(
+                    request.status,
+                  )
+                    ? translate(locale, `ratingRequests.${request.status}`)
+                    : request.status,
+                  date: formatDate(request.createdAt, locale),
+                })}
               </small>
             </li>
           ))}
         </ul>
       ) : (
-        <p>You have not submitted a roommate review.</p>
+        <p>{translate(locale, "ratingRequests.none")}</p>
       )}
     </section>
   );

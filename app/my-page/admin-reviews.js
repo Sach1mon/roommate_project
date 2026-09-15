@@ -2,39 +2,43 @@ import { approveChoreCompletionAction } from "@/app/actions/chore-reviews/approv
 import { declineChoreCompletionAction } from "@/app/actions/chore-reviews/decline.js";
 import { approveRatingRequestAction } from "@/app/actions/rating-requests/approve.js";
 import { declineRatingRequestAction } from "@/app/actions/rating-requests/decline.js";
+import { translate } from "@/lib/i18n/translate.js";
 import { formatDate, getMemberName } from "@/lib/utils/display.js";
 
 export default function AdminReviews({
   feedbackMessage,
+  locale,
   members,
   pendingChores,
   pendingRatingRequests,
 }) {
   return (
     <section id="admin-reviews">
-      <h2>Pending reviews</h2>
+      <h2>{translate(locale, "reviews.pending")}</h2>
 
       {feedbackMessage ? <p role="status">{feedbackMessage}</p> : null}
 
-      <h3>Chores awaiting review</h3>
+      <h3>{translate(locale, "reviews.chores")}</h3>
       {pendingChores.length ? (
         <ul>
           {pendingChores.map((chore) => (
             <li key={chore._id.toHexString()}>
               <strong>{chore.description}</strong>
               <br />
-              Submitted by {getMemberName(members, chore.user)}
-              {" — Due "}
-              {formatDate(chore.deadline)}
+              {translate(locale, "reviews.submittedBy", {
+                name: getMemberName(members, chore.user, translate(locale, "common.unknownMember")),
+              })}
+              {` — ${translate(locale, "common.due")} `}
+              {formatDate(chore.deadline, locale)}
               {chore.imageurl ? (
                 <>
                   {" — "}
-                  <a href={chore.imageurl}>View submitted image</a>
+                  <a href={chore.imageurl}>{translate(locale, "reviews.viewImage")}</a>
                 </>
               ) : null}
 
               <details>
-                <summary>Approve and rate</summary>
+                <summary>{translate(locale, "reviews.approveRate")}</summary>
                 <form action={approveChoreCompletionAction}>
                   <input
                     name="choreId"
@@ -43,7 +47,7 @@ export default function AdminReviews({
                   />
 
                   <label htmlFor={`chore-rating-${chore._id}`}>
-                    Rating from 1 to 10
+                    {translate(locale, "reviews.ratingLabel")}
                   </label>
                   <input
                     id={`chore-rating-${chore._id}`}
@@ -56,7 +60,7 @@ export default function AdminReviews({
                   />
 
                   <label htmlFor={`chore-message-${chore._id}`}>
-                    Review message
+                    {translate(locale, "reviews.message")}
                   </label>
                   <textarea
                     id={`chore-message-${chore._id}`}
@@ -66,12 +70,12 @@ export default function AdminReviews({
                     rows="3"
                   />
 
-                  <button type="submit">Approve completion</button>
+                  <button type="submit">{translate(locale, "reviews.approveCompletion")}</button>
                 </form>
               </details>
 
               <details>
-                <summary>Decline completion</summary>
+                <summary>{translate(locale, "reviews.declineCompletion")}</summary>
                 <form action={declineChoreCompletionAction}>
                   <input
                     name="choreId"
@@ -80,7 +84,7 @@ export default function AdminReviews({
                   />
 
                   <label htmlFor={`chore-reason-${chore._id}`}>
-                    Reason for declining
+                    {translate(locale, "reviews.declineReason")}
                   </label>
                   <textarea
                     id={`chore-reason-${chore._id}`}
@@ -90,30 +94,33 @@ export default function AdminReviews({
                     rows="3"
                   />
 
-                  <button type="submit">Decline completion</button>
+                  <button type="submit">{translate(locale, "reviews.declineCompletion")}</button>
                 </form>
               </details>
             </li>
           ))}
         </ul>
       ) : (
-        <p>No chore completions are awaiting review.</p>
+        <p>{translate(locale, "reviews.noChores")}</p>
       )}
 
-      <h3>Rating requests awaiting review</h3>
+      <h3>{translate(locale, "reviews.ratingRequests")}</h3>
       {pendingRatingRequests.length ? (
         <ul>
           {pendingRatingRequests.map((request) => (
             <li key={request._id.toHexString()}>
               <strong>
-                {getMemberName(members, request.reviewerUserId)} rated{" "}
-                {getMemberName(members, request.ratedUser)} {request.rating}/10
+                {translate(locale, "reviews.rated", {
+                  reviewer: getMemberName(members, request.reviewerUserId, translate(locale, "common.unknownMember")),
+                  rated: getMemberName(members, request.ratedUser, translate(locale, "common.unknownMember")),
+                  rating: request.rating,
+                })}
               </strong>
               <p>{request.message}</p>
-              <small>Submitted on {formatDate(request.createdAt)}</small>
+              <small>{translate(locale, "reviews.submittedOn", { date: formatDate(request.createdAt, locale) })}</small>
 
               <details>
-                <summary>Approve or adjust</summary>
+                <summary>{translate(locale, "reviews.approveAdjust")}</summary>
                 <form action={approveRatingRequestAction}>
                   <input
                     name="requestId"
@@ -122,7 +129,7 @@ export default function AdminReviews({
                   />
 
                   <label htmlFor={`request-rating-${request._id}`}>
-                    Rating from 1 to 10
+                    {translate(locale, "reviews.ratingLabel")}
                   </label>
                   <input
                     defaultValue={request.rating}
@@ -136,7 +143,7 @@ export default function AdminReviews({
                   />
 
                   <label htmlFor={`request-message-${request._id}`}>
-                    Review message
+                    {translate(locale, "reviews.message")}
                   </label>
                   <textarea
                     defaultValue={request.message}
@@ -147,7 +154,7 @@ export default function AdminReviews({
                     rows="3"
                   />
 
-                  <button type="submit">Approve rating request</button>
+                  <button type="submit">{translate(locale, "reviews.approveRequest")}</button>
                 </form>
               </details>
 
@@ -157,13 +164,13 @@ export default function AdminReviews({
                   type="hidden"
                   value={request._id.toHexString()}
                 />
-                <button type="submit">Decline rating request</button>
+                <button type="submit">{translate(locale, "reviews.declineRequest")}</button>
               </form>
             </li>
           ))}
         </ul>
       ) : (
-        <p>No rating requests are awaiting review.</p>
+        <p>{translate(locale, "reviews.noRequests")}</p>
       )}
     </section>
   );

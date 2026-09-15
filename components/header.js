@@ -2,19 +2,24 @@ import Link from "next/link";
 
 import { signOutAction } from "@/app/actions/auth.js";
 import { markNotificationReadAction } from "@/app/actions/notifications.js";
+import { translate, translateNotification } from "@/lib/i18n/translate.js";
+import LocaleSwitcher from "@/components/locale-switcher.js";
+
+import AutoClosingDetails from "./auto-closing-details.js";
+import styles from "./header.module.css";
 
 const navigationLinks = [
-  { href: "/dashboard", label: "Dashboard", page: "dashboard" },
-  { href: "/my-page", label: "My Page", page: "my-page" },
+  { href: "/dashboard", labelKey: "header.dashboard", page: "dashboard" },
+  { href: "/my-page", labelKey: "header.myPage", page: "my-page" },
   {
     href: "/notice-board",
-    label: "Notice Board",
+    labelKey: "header.noticeBoard",
     page: "notice-board",
   },
 ];
 
-function notificationTime(createdAt) {
-  return new Intl.DateTimeFormat("en", {
+function notificationTime(createdAt, locale) {
+  return new Intl.DateTimeFormat(locale === "ko" ? "ko-KR" : "en-US", {
     dateStyle: "medium",
     timeStyle: "short",
   }).format(new Date(createdAt));
@@ -25,11 +30,15 @@ export default function Header({
   notifications = [],
   unreadCount = 0,
   userName,
+  locale,
 }) {
   return (
-    <header>
-      <nav aria-label="Primary navigation">
-        <strong>Roommate</strong>
+    <header className={styles.siteHeader}>
+      <nav
+        aria-label={translate(locale, "header.primaryNavigation")}
+        className={styles.primaryNav}
+      >
+        <strong className={styles.brand}>{translate(locale, "common.roommate")}</strong>
 
         {navigationLinks.map((link) => (
           <Link
@@ -37,26 +46,34 @@ export default function Header({
             href={link.href}
             key={link.href}
           >
-            {link.label}
+            {translate(locale, link.labelKey)}
           </Link>
         ))}
       </nav>
 
-      <nav aria-label="Account navigation">
-        <details>
+      <nav
+        aria-label={translate(locale, "header.accountNavigation")}
+        className={styles.accountNav}
+      >
+        <LocaleSwitcher locale={locale} />
+        <AutoClosingDetails className={styles.notificationMenu}>
           <summary>
-            Notifications{unreadCount ? ` (${unreadCount})` : ""}
+            {translate(locale, "header.notifications")}
+            {unreadCount ? ` (${unreadCount})` : ""}
           </summary>
 
           {/* // Teacher: details·summary는 브라우저가 여닫기를 처리하므로 이 메뉴에는 useState가 없습니다. 읽음 처리는 Server Action 폼으로 이어집니다. 어떤 상호작용부터 Client Component가 필요한지 구분해 보기. */}
-          <section aria-label="Notifications">
-            <h2>Notifications</h2>
+          <section
+            aria-label={translate(locale, "header.notifications")}
+            className={styles.notificationPanel}
+          >
+            <h2>{translate(locale, "header.notifications")}</h2>
             {notifications.length ? (
               <ul>
                 {notifications.map((notification) => (
                   <li key={notification.id}>
-                    <p>{notification.message}</p>
-                    <small>{notificationTime(notification.createdAt)}</small>
+                    <p>{translateNotification(locale, notification)}</p>
+                    <small>{notificationTime(notification.createdAt, locale)}</small>
                     {!notification.read ? (
                       <form action={markNotificationReadAction}>
                         <input
@@ -64,27 +81,31 @@ export default function Header({
                           type="hidden"
                           value={notification.id}
                         />
-                        <button type="submit">Mark as read</button>
+                        <button type="submit">
+                          {translate(locale, "header.markAsRead")}
+                        </button>
                       </form>
                     ) : null}
                   </li>
                 ))}
               </ul>
             ) : (
-              <p>You have no notifications.</p>
+              <p>{translate(locale, "header.noNotifications")}</p>
             )}
           </section>
-        </details>
+        </AutoClosingDetails>
 
-        <details>
+        <AutoClosingDetails className={styles.profileMenu}>
           <summary>{userName}</summary>
-          <p>
-            <Link href="/settings">Settings</Link>
-          </p>
-          <form action={signOutAction}>
-            <button type="submit">Log out</button>
-          </form>
-        </details>
+          <div className={styles.profilePanel}>
+            <p>
+              <Link href="/settings">{translate(locale, "header.settings")}</Link>
+            </p>
+            <form action={signOutAction}>
+              <button type="submit">{translate(locale, "header.logOut")}</button>
+            </form>
+          </div>
+        </AutoClosingDetails>
       </nav>
     </header>
   );

@@ -7,6 +7,7 @@ import {
   redirectToChoreManagement,
   refreshChorePages,
 } from "@/app/actions/chores/shared.js";
+import { preserveChoreCompletion } from "@/lib/member-activity-history.js";
 import { requireHouseholdAdmin } from "@/lib/current-user.js";
 import { db } from "@/lib/db.js";
 
@@ -18,13 +19,10 @@ export async function deleteChoreAction(formData) {
     redirectToChoreManagement("The chore could not be found.");
   }
 
-  const chore = await db.collection("chores").findOne(
-    {
-      _id: new ObjectId(choreId),
-      householdId,
-    },
-    { projection: { assignmentRotationId: 1, status: 1 } },
-  );
+  const chore = await db.collection("chores").findOne({
+    _id: new ObjectId(choreId),
+    householdId,
+  });
 
   if (!chore) {
     redirectToChoreManagement("The chore could not be found.");
@@ -42,6 +40,25 @@ export async function deleteChoreAction(formData) {
     );
   }
 
+  if (chore.status === "completed") {
+    let completionWasPreserved = false;
+
+    try {
+      completionWasPreserved = await preserveChoreCompletion(chore);
+    } catch (error) {
+      console.error(
+        "Completed chore history could not be preserved before deletion.",
+        error,
+      );
+    }
+
+    if (!completionWasPreserved) {
+      redirectToChoreManagement(
+        "Completed chore history could not be preserved, so the chore was not deleted.",
+      );
+    }
+  }
+
   const result = await db.collection("chores").deleteOne({
     _id: chore._id,
     householdId,
@@ -51,12 +68,6 @@ export async function deleteChoreAction(formData) {
 
   if (result.deletedCount !== 1) {
     redirectToChoreManagement("The chore changed before it could be deleted.");
-  }
-
-  try {
-    await db.collection("chore_images").deleteMany({ householdId, choreId });
-  } catch (error) {
-    console.error("The deleted chore's stored images could not be removed.", error);
   }
 
   refreshChorePages();

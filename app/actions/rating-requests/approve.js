@@ -154,13 +154,14 @@ export async function approveRatingRequestAction(formData) {
       user: reviewer,
       settingName: "ratingRequestDecisions",
       type: "rating_request_approved",
-      message: "Your roommate rating request was approved by an administrator.",
+      messageKey: "notifications.ratingRequestApproved",
     }),
     notifyUser({
       user: ratedUser,
       settingName: "ratingChanges",
       type: "rating_changed",
-      message: `Your household rating changed to ${updatedRating}.`,
+      messageKey: "notifications.ratingChanged",
+      messageParams: { rating: updatedRating },
     }),
   ]);
 

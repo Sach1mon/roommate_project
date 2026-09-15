@@ -1,0 +1,190 @@
+:global(body):has([data-auth-page]) {
+  --accent: #176f68;
+  --accent-hover: #0d5f58;
+  --bg: #f5fcfa;
+  --text: #1d4352;
+  grid-template-columns: 1fr minmax(0, 74rem) 1fr;
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at 10% 12%, rgba(195, 237, 226, 0.6), transparent 22rem),
+    radial-gradient(circle at 92% 88%, rgba(208, 241, 234, 0.64), transparent 25rem),
+    #f7fcfb;
+}
+
+.authPage {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(20rem, 0.8fr);
+  gap: clamp(2rem, 7vw, 7rem);
+  align-items: center;
+  width: 100%;
+  min-height: 100vh;
+  padding: clamp(2rem, 8vw, 7rem) 1.25rem;
+}
+
+.authPage > header {
+  align-self: center;
+  max-width: 38rem;
+  padding: 0;
+  margin: 0;
+  background: transparent;
+  border: 0;
+}
+
+.authPage > header h1 {
+  margin: 0;
+  color: #174c57;
+  font-size: clamp(2.1rem, 5vw, 4.1rem);
+  letter-spacing: 0.06em;
+}
+
+.authPage > header h1::before {
+  display: inline-grid;
+  width: 3.1rem;
+  height: 3.1rem;
+  margin-right: 0.85rem;
+  color: #ffffff;
+  content: "⌂";
+  font-size: 2.2rem;
+  vertical-align: 0.4rem;
+  place-items: center;
+  background: #176f68;
+  border-radius: 0.85rem 0.85rem 0.3rem 0.3rem;
+}
+
+.authPage > header p {
+  max-width: 30rem;
+  margin: 1.1rem 0 0;
+  color: #668590;
+  font-size: clamp(1rem, 1.8vw, 1.18rem);
+  line-height: 1.75;
+}
+
+.authPage > form {
+  position: absolute;
+  top: 1.2rem;
+  right: 1.5rem;
+  margin: 0;
+}
+
+.authPage > form label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+}
+
+.authPage > form select,
+.authPage > form button {
+  min-height: auto;
+  padding: 0.35rem 0.5rem;
+  margin: 0;
+  color: #476a74;
+  font-size: 0.76rem;
+  background: rgba(255, 255, 255, 0.78);
+  border: 1px solid #d7e9e5;
+  border-radius: 0.45rem;
+}
+
+.authPage > form button {
+  color: #176f68;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.authPage > p {
+  display: none;
+}
+
+.authPage > section {
+  padding: clamp(1.5rem, 3vw, 2.4rem);
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid #d9ece7;
+  border-radius: 1.2rem;
+  box-shadow: 0 1.2rem 3rem rgba(36, 98, 94, 0.11);
+}
+
+.authPage > section h2 {
+  margin: 0 0 1.35rem;
+  color: #174c57;
+  font-size: 1.45rem;
+}
+
+.authPage :global(form) {
+  margin: 0;
+}
+
+.authPage :global(label) {
+  display: block;
+  margin-bottom: 0.35rem;
+  color: #365c68;
+  font-size: 0.86rem;
+  font-weight: 800;
+}
+
+.authPage :global(input) {
+  width: 100%;
+  box-sizing: border-box;
+  border-color: #cfe3df;
+}
+
+.authPage :global(small) {
+  color: #78939b;
+}
+
+.authPage :global(button[type="submit"]) {
+  width: 100%;
+  padding: 0.72rem 1rem;
+  font-weight: 800;
+  background: #176f68;
+  border-color: #176f68;
+}
+
+.authPage > section > p:last-child {
+  margin: 1.25rem 0 0;
+  color: #69848d;
+  font-size: 0.86rem;
+  text-align: center;
+}
+
+.authPage > section > p:last-child button {
+  min-height: auto;
+  padding: 0;
+  margin-left: 0.2rem;
+  color: #16866d;
+  font-weight: 800;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+
+@media (max-width: 780px) {
+  .authPage {
+    grid-template-columns: 1fr;
+    gap: 2rem;
+    align-content: center;
+    min-height: auto;
+    padding: 5.5rem 1rem 2rem;
+  }
+
+  .authPage > header {
+    text-align: center;
+  }
+
+  .authPage > header h1::before {
+    width: 2.4rem;
+    height: 2.4rem;
+    font-size: 1.7rem;
+    vertical-align: 0.22rem;
+  }
+
+  .authPage > header p {
+    margin-right: auto;
+    margin-left: auto;
+  }
+
+  .authPage > form {
+    top: 1rem;
+    right: 1rem;
+  }
+}

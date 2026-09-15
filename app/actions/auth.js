@@ -16,17 +16,19 @@ function readFormValue(formData, fieldName) {
   return typeof value === "string" ? value : "";
 }
 
-function authFailure(error, fallbackMessage) {
+function authFailure(error, fallbackMessageKey) {
   if (isAPIError(error)) {
     return {
-      message: error.message || fallbackMessage,
+      message: error.message || "",
+      messageKey: error.message ? "" : fallbackMessageKey,
     };
   }
 
   console.error(error);
 
   return {
-    message: fallbackMessage,
+    message: "",
+    messageKey: fallbackMessageKey,
   };
 }
 
@@ -35,8 +37,7 @@ export async function signUpAction(previousState, formData) {
 
   if (!isValidUsername(username)) {
     return {
-      message:
-        "Choose a username using 1 to 64 letters, numbers, dots, underscores, plus signs, or hyphens.",
+      messageKey: "auth.invalidUsername",
     };
   }
 
@@ -51,7 +52,7 @@ export async function signUpAction(previousState, formData) {
       headers: await headers(),
     });
   } catch (error) {
-    return authFailure(error, "We could not create your account. Try again.");
+    return authFailure(error, "auth.createFailed");
   }
 
   redirect("/dashboard");
@@ -69,11 +70,11 @@ export async function signInAction(previousState, formData) {
   } catch (error) {
     if (isAPIError(error) && error.status === "UNAUTHORIZED") {
       return {
-        message: "The email or password is incorrect.",
+        messageKey: "auth.invalidCredentials",
       };
     }
 
-    return authFailure(error, "We could not log you in. Try again.");
+    return authFailure(error, "auth.loginFailed");
   }
 
   redirect("/dashboard");

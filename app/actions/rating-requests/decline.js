@@ -64,7 +64,7 @@ export async function declineRatingRequestAction(formData) {
     user: reviewer,
     settingName: "ratingRequestDecisions",
     type: "rating_request_declined",
-    message: "Your roommate rating request was declined by an administrator.",
+    messageKey: "notifications.ratingRequestDeclined",
   });
 
   refreshChoreReviewPages();

@@ -1,0 +1,150 @@
+:global(body):has([data-settings-page]) {
+  --accent: #176f68;
+  --accent-hover: #0d5f58;
+  --bg: #f5fcfa;
+  --text: #1d4352;
+  grid-template-columns: 1fr minmax(0, 72rem) 1fr;
+  background:
+    radial-gradient(circle at 10% 20%, rgba(196, 239, 227, 0.48), transparent 24rem),
+    #f7fcfb;
+}
+
+.settingsPage {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.35rem;
+  width: 100%;
+  padding: 2rem 1.2rem 3.5rem;
+}
+
+.settingsPage > h1 {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: #174c57;
+  font-size: clamp(1.55rem, 2.4vw, 2rem);
+  letter-spacing: -0.04em;
+}
+
+.settingsPage > section {
+  min-width: 0;
+  padding: clamp(1.2rem, 2.4vw, 1.7rem);
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid #d9ece7;
+  border-radius: 1.05rem;
+  box-shadow: 0 0.8rem 2rem rgba(36, 98, 94, 0.06);
+}
+
+.settingsPage > section h2 {
+  padding-bottom: 0.8rem;
+  margin: 0 0 1rem;
+  color: #174c57;
+  font-size: 1.2rem;
+  border-bottom: 1px solid #e2efec;
+}
+
+.settingsPage > section h2::before {
+  display: inline-grid;
+  width: 1.65rem;
+  height: 1.65rem;
+  margin-right: 0.5rem;
+  color: #19806d;
+  content: "✦";
+  font-size: 0.88rem;
+  vertical-align: 0.08rem;
+  place-items: center;
+  background: #e6f7f1;
+  border-radius: 0.5rem;
+}
+
+.settingsPage > section article {
+  padding: 1rem 1.05rem;
+  margin: 0.85rem 0;
+  background: #f7fcfb;
+  border: 1px solid #e0efeb;
+  border-radius: 0.75rem;
+}
+
+.settingsPage > section article h3 {
+  margin: 0 0 0.8rem;
+  color: #315c67;
+  font-size: 0.98rem;
+}
+
+.settingsPage :global(form) {
+  margin: 0;
+}
+
+.settingsPage :global(label) {
+  display: block;
+  margin-bottom: 0.35rem;
+  color: #385d69;
+  font-size: 0.84rem;
+  font-weight: 800;
+}
+
+.settingsPage :global(input:not([type="checkbox"])) {
+  width: 100%;
+  box-sizing: border-box;
+  border-color: #cfe3df;
+}
+
+.settingsPage :global(button) {
+  padding: 0.52rem 0.85rem;
+  font-size: 0.84rem;
+  font-weight: 800;
+  background: #176f68;
+  border-color: #176f68;
+}
+
+.settingsPage :global(button[disabled]) {
+  opacity: 0.55;
+}
+
+.settingsPage :global(fieldset) {
+  padding: 1rem;
+  margin: 0.9rem 0;
+  background: #f7fcfb;
+  border: 1px solid #deeeea;
+  border-radius: 0.75rem;
+}
+
+.settingsPage :global(legend) {
+  padding: 0 0.35rem;
+  color: #315c67;
+  font-size: 0.9rem;
+  font-weight: 800;
+}
+
+.settingsPage :global(fieldset label) {
+  display: inline;
+  margin: 0;
+}
+
+.settingsPage :global(input[type="checkbox"]) {
+  width: auto;
+  margin-right: 0.45rem;
+  accent-color: #176f68;
+}
+
+.settingsPage :global(small) {
+  color: #78939b;
+  font-size: 0.77rem;
+}
+
+.settingsPage :global([aria-live="polite"]) {
+  padding: 0.6rem 0.75rem;
+  color: #276457;
+  background: #eaf8f2;
+  border-radius: 0.55rem;
+}
+
+@media (max-width: 720px) {
+  .settingsPage {
+    grid-template-columns: 1fr;
+    padding: 1.3rem 0.85rem 2.5rem;
+  }
+
+  .settingsPage > h1 {
+    grid-column: auto;
+  }
+}

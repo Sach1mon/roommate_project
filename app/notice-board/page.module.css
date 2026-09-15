@@ -1,0 +1,175 @@
+:global(body):has([data-notice-board]) {
+  --accent: #176f68;
+  --accent-hover: #0d5f58;
+  --bg: #f5fcfa;
+  --text: #1d4352;
+  grid-template-columns: 1fr minmax(0, 76rem) 1fr;
+  background:
+    radial-gradient(circle at 9% 20%, rgba(196, 239, 227, 0.5), transparent 24rem),
+    #f7fcfb;
+}
+
+.noticeBoardPage {
+  display: grid;
+  grid-template-columns: minmax(17rem, 0.72fr) minmax(0, 1.5fr);
+  gap: 1.35rem;
+  width: 100%;
+  padding: 2rem 1.2rem 3.5rem;
+}
+
+.noticeBoardPage > h1,
+.noticeBoardPage > h1 + p,
+.noticeBoardPage > [role="status"] {
+  grid-column: 1 / -1;
+}
+
+.noticeBoardPage > h1 {
+  margin: 0;
+  color: #174c57;
+  font-size: clamp(1.55rem, 2.4vw, 2rem);
+  letter-spacing: -0.04em;
+}
+
+.noticeBoardPage > h1 + p {
+  margin: -0.85rem 0 0.1rem;
+  color: #78949d;
+  font-size: 0.9rem;
+}
+
+.noticeBoardPage > section,
+.noticeBoardPage > article {
+  min-width: 0;
+  padding: clamp(1.2rem, 2.4vw, 1.7rem);
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid #d9ece7;
+  border-radius: 1.05rem;
+  box-shadow: 0 0.8rem 2rem rgba(36, 98, 94, 0.06);
+}
+
+.noticeBoardPage > section:first-of-type {
+  grid-row: span 2;
+}
+
+.noticeBoardPage > section h2,
+.noticeBoardPage > article h2 {
+  margin: 0 0 1.1rem;
+  color: #174c57;
+  font-size: 1.22rem;
+}
+
+.noticeBoardPage :global(form) {
+  margin: 0;
+}
+
+.noticeBoardPage :global(label) {
+  display: block;
+  margin-bottom: 0.35rem;
+  color: #385d69;
+  font-size: 0.84rem;
+  font-weight: 800;
+}
+
+.noticeBoardPage :global(input),
+.noticeBoardPage :global(textarea) {
+  width: 100%;
+  box-sizing: border-box;
+  border-color: #cfe3df;
+}
+
+.noticeBoardPage :global(textarea) {
+  resize: vertical;
+}
+
+.noticeBoardPage :global(button) {
+  padding: 0.55rem 0.9rem;
+  font-weight: 800;
+  background: #176f68;
+  border-color: #176f68;
+}
+
+.noticeBoardPage :global(small) {
+  color: #78939b;
+}
+
+.noticeBoardPage > section:not(:first-of-type) ul,
+.noticeBoardPage > article > ul {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.noticeBoardPage > section:not(:first-of-type) li {
+  padding: 0.85rem 0;
+  border-top: 1px solid #e3f0ed;
+}
+
+.noticeBoardPage > section:not(:first-of-type) li:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.noticeBoardPage a {
+  color: #176f68;
+  font-weight: 750;
+}
+
+.noticeBoardPage > article {
+  grid-column: 2;
+}
+
+.noticeBoardPage > article > p:first-of-type {
+  padding-bottom: 1.1rem;
+  margin-bottom: 1.1rem;
+  color: #395e69;
+  line-height: 1.75;
+  border-bottom: 1px solid #e2efec;
+  white-space: pre-wrap;
+}
+
+.noticeBoardPage > article h3 {
+  margin-top: 1.4rem;
+  color: #315c67;
+  font-size: 1rem;
+}
+
+.noticeBoardPage > article > ul li {
+  padding: 0.85rem 1rem;
+  margin-top: 0.65rem;
+  background: #f4fbf9;
+  border-radius: 0.7rem;
+}
+
+.noticeBoardPage > article > ul p {
+  margin: 0 0 0.35rem;
+  color: #365965;
+}
+
+.noticeBoardPage :global(nav) {
+  margin-top: 1rem;
+  color: #5d828b;
+  font-size: 0.85rem;
+}
+
+.noticeBoardPage :global(#add-comment) {
+  padding-top: 1rem;
+  margin-top: 1.3rem;
+  border-top: 1px solid #e1efeb;
+}
+
+@media (max-width: 840px) {
+  .noticeBoardPage {
+    grid-template-columns: 1fr;
+    padding: 1.3rem 0.85rem 2.5rem;
+  }
+
+  .noticeBoardPage > h1,
+  .noticeBoardPage > h1 + p,
+  .noticeBoardPage > [role="status"],
+  .noticeBoardPage > article {
+    grid-column: auto;
+  }
+
+  .noticeBoardPage > section:first-of-type {
+    grid-row: auto;
+  }
+}

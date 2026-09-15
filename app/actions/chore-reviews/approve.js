@@ -8,13 +8,15 @@ import {
   redirectToAdminReviews,
   refreshChoreReviewPages,
 } from "@/app/actions/chore-reviews/shared.js";
+import { preserveChoreCompletion } from "@/lib/member-activity-history.js";
 import { requireHouseholdAdmin } from "@/lib/current-user.js";
 import { db } from "@/lib/db.js";
 import { notifyUser } from "@/lib/notifications.js";
 import { applyRatingToUser } from "@/lib/user-ratings.js";
 
 export async function approveChoreCompletionAction(formData) {
-  const { householdId, session } = await requireHouseholdAdmin();
+  const { householdId, session, user: administrator } =
+    await requireHouseholdAdmin();
   const choreId = formData.get("choreId");
   let rating = readReviewRating(formData);
   let message = readReviewMessage(formData);
@@ -133,18 +135,39 @@ export async function approveChoreCompletionAction(formData) {
     );
   }
 
+  try {
+    await preserveChoreCompletion({
+      ...chore,
+      completionRating: rating,
+      completionReviewMessage: message,
+      ratingApplicationId: approvalEventId,
+      reviewedAt,
+      reviewedBy: session.user.id,
+      reviewedByName: administrator.name,
+      status: "completed",
+      userName: reviewedUser.name,
+    });
+  } catch (error) {
+    console.error(
+      "The completed chore history could not be stored immediately.",
+      error,
+    );
+  }
+
   await Promise.all([
     notifyUser({
       user: reviewedUser,
       settingName: "choreCompletionReviews",
       type: "chore_completion_approved",
-      message: `Your completion for "${chore.description}" was approved with a rating of ${rating}/10.`,
+      messageKey: "notifications.choreApproved",
+      messageParams: { description: chore.description, rating },
     }),
     notifyUser({
       user: reviewedUser,
       settingName: "ratingChanges",
       type: "rating_changed",
-      message: `Your household rating changed to ${updatedRating}.`,
+      messageKey: "notifications.ratingChanged",
+      messageParams: { rating: updatedRating },
     }),
   ]);
 

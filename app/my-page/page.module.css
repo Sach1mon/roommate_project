@@ -1,0 +1,235 @@
+:global(body):has([data-my-page]) {
+  --accent: #176f68;
+  --accent-hover: #0d5f58;
+  --bg: #f5fcfa;
+  --text: #1d4352;
+  grid-template-columns: 1fr minmax(0, 82rem) 1fr;
+  background:
+    radial-gradient(circle at 92% 12%, rgba(207, 241, 234, 0.54), transparent 25rem),
+    #f7fcfb;
+}
+
+.myPage {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.35rem;
+  width: 100%;
+  padding: 2rem 1.2rem 3.5rem;
+}
+
+.myPage > h1 {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: #174c57;
+  font-size: clamp(1.55rem, 2.4vw, 2rem);
+  letter-spacing: -0.04em;
+}
+
+.myPage > dl,
+.myPage > section {
+  min-width: 0;
+  padding: clamp(1.2rem, 2.3vw, 1.65rem);
+  margin: 0;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid #d9ece7;
+  border-radius: 1.05rem;
+  box-shadow: 0 0.8rem 2rem rgba(36, 98, 94, 0.06);
+}
+
+.myPage > dl {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.5rem 1.2rem;
+  align-content: center;
+  background: linear-gradient(135deg, #effaf7, #ffffff);
+}
+
+.myPage > dl dt {
+  color: #63818b;
+  font-size: 0.82rem;
+  font-weight: 800;
+}
+
+.myPage > dl dd {
+  margin: 0;
+  color: #234e5c;
+  font-size: 0.9rem;
+  font-weight: 750;
+  overflow-wrap: anywhere;
+}
+
+.myPage > section h2 {
+  padding-bottom: 0.8rem;
+  margin: 0 0 0.9rem;
+  color: #174c57;
+  font-size: 1.2rem;
+  border-bottom: 1px solid #e2efec;
+}
+
+.myPage > section h2::before {
+  display: inline-grid;
+  width: 1.65rem;
+  height: 1.65rem;
+  margin-right: 0.5rem;
+  color: #19806d;
+  content: "✦";
+  font-size: 0.88rem;
+  vertical-align: 0.08rem;
+  place-items: center;
+  background: #e6f7f1;
+  border-radius: 0.5rem;
+}
+
+.myPage > section h3 {
+  margin: 1.2rem 0 0.7rem;
+  color: #315c67;
+  font-size: 0.98rem;
+}
+
+.myPage > section h2 + p,
+.myPage > section > p {
+  color: #718e98;
+  font-size: 0.87rem;
+}
+
+.myPage :global(form) {
+  margin: 0.85rem 0;
+}
+
+.myPage :global(label) {
+  display: block;
+  margin: 0.55rem 0 0.3rem;
+  color: #385d69;
+  font-size: 0.83rem;
+  font-weight: 800;
+}
+
+.myPage :global(input:not([type="checkbox"]):not([type="hidden"]):not([type="file"])),
+.myPage :global(select),
+.myPage :global(textarea) {
+  width: 100%;
+  box-sizing: border-box;
+  border-color: #cfe3df;
+}
+
+.myPage :global(textarea) {
+  resize: vertical;
+}
+
+.myPage :global(button) {
+  padding: 0.5rem 0.8rem;
+  font-size: 0.84rem;
+  font-weight: 800;
+  background: #176f68;
+  border-color: #176f68;
+}
+
+.myPage :global(button[disabled]) {
+  opacity: 0.55;
+}
+
+.myPage :global(ul) {
+  padding: 0;
+  margin: 0.8rem 0 0;
+  list-style: none;
+}
+
+.myPage :global(li) {
+  padding: 0.9rem 0;
+  color: #385e69;
+  font-size: 0.88rem;
+  border-top: 1px solid #e2efec;
+}
+
+.myPage :global(li:first-child) {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.myPage :global(li p) {
+  margin: 0.45rem 0;
+}
+
+.myPage :global(small) {
+  color: #78939b;
+  font-size: 0.77rem;
+}
+
+.myPage :global(details) {
+  padding: 0.7rem 0.85rem;
+  margin-top: 0.75rem;
+  background: #f4fbf9;
+  border: 1px solid #e0efeb;
+  border-radius: 0.65rem;
+}
+
+.myPage :global(summary) {
+  color: #176f68;
+  font-size: 0.83rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.myPage :global(a) {
+  color: #16866d;
+  font-weight: 750;
+}
+
+.myPage :global([role="status"]) {
+  padding: 0.6rem 0.75rem;
+  color: #276457;
+  background: #eaf8f2;
+  border-radius: 0.55rem;
+}
+
+.myPage :global(#weekly-activity-history) {
+  grid-column: 1 / -1;
+}
+
+.myPage :global(#weekly-activity-history article) {
+  padding: 0.85rem 1rem;
+  margin-top: 0.75rem;
+  background: #f4fbf9;
+  border-radius: 0.7rem;
+}
+
+.myPage :global(#weekly-activity-history article h3) {
+  margin-top: 0;
+}
+
+.myPage :global(#chore-management),
+.myPage :global(#admin-reviews) {
+  grid-column: 1 / -1;
+}
+
+.myPage :global(#chore-management > dl) {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.35rem 0.75rem;
+  margin: 0.75rem 0;
+  color: #607f89;
+  font-size: 0.84rem;
+}
+
+.myPage :global(#chore-management > dl dd) {
+  margin: 0;
+}
+
+@media (max-width: 760px) {
+  .myPage {
+    grid-template-columns: 1fr;
+    padding: 1.3rem 0.85rem 2.5rem;
+  }
+
+  .myPage > h1,
+  .myPage :global(#weekly-activity-history),
+  .myPage :global(#chore-management),
+  .myPage :global(#admin-reviews) {
+    grid-column: auto;
+  }
+
+  .myPage > dl,
+  .myPage > section {
+    padding: 1.1rem;
+  }
+}

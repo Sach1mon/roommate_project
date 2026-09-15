@@ -9,22 +9,27 @@ import {
 import AppHeader from "@/components/app-header.js";
 import { requireCurrentUser } from "@/lib/current-user.js";
 import { getNoticeBoardPage } from "@/lib/notice-board.js";
+import { getLocale } from "@/lib/i18n/get-locale.js";
+import { translate } from "@/lib/i18n/translate.js";
 import { formatDate, getMemberName } from "@/lib/utils/display.js";
 import { getMentionHandle } from "@/lib/utils/mentions.js";
 
-export const metadata = {
-  title: "Notice Board | Roommate",
-};
+import styles from "./page.module.css";
 
-const noticeMessages = {
-  "comment-created": "Comment added.",
-  "comment-invalid": "Enter a comment of no more than 1,000 characters.",
-  "post-content-invalid":
-    "Enter post content of no more than 2,000 characters.",
-  "post-created": "Post published.",
-  "post-not-found": "That post could not be found.",
-  "post-title-invalid": "Enter a title of no more than 100 characters.",
-};
+const noticeMessageCodes = new Set([
+  "comment-created",
+  "comment-invalid",
+  "post-content-invalid",
+  "post-created",
+  "post-not-found",
+  "post-title-invalid",
+]);
+
+export async function generateMetadata() {
+  const locale = await getLocale();
+
+  return { title: translate(locale, "metadata.noticeBoard") };
+}
 
 function readPageNumber(value) {
   const pageNumber = typeof value === "string" ? Number(value) : Number.NaN;
@@ -36,6 +41,7 @@ export default async function NoticeBoardPage({ searchParams }) {
   await connection();
 
   const { user } = await requireCurrentUser();
+  const locale = await getLocale();
 
   if (!user.householdId) {
     redirect("/dashboard");
@@ -67,7 +73,9 @@ export default async function NoticeBoardPage({ searchParams }) {
   }
 
   const noticeMessage =
-    typeof query?.notice === "string" ? noticeMessages[query.notice] : "";
+    typeof query?.notice === "string" && noticeMessageCodes.has(query.notice)
+      ? translate(locale, `notice.${query.notice}`)
+      : "";
   const mentionHandles = members
     .map(getMentionHandle)
     .filter(Boolean)
@@ -77,17 +85,17 @@ export default async function NoticeBoardPage({ searchParams }) {
     <>
       <AppHeader currentPage="notice-board" user={user} />
 
-      <main>
-        <h1>Notice Board</h1>
-        <p>Posts shared with {household.name}.</p>
+      <main className={styles.noticeBoardPage} data-notice-board>
+        <h1>{translate(locale, "notice.title")}</h1>
+        <p>{translate(locale, "notice.sharedWith", { household: household.name })}</p>
 
         {noticeMessage ? <p role="status">{noticeMessage}</p> : null}
 
         <section aria-labelledby="create-post-heading" id="create-post">
-          <h2 id="create-post-heading">Create a post</h2>
+          <h2 id="create-post-heading">{translate(locale, "notice.create")}</h2>
           <form action={createPostAction}>
             <p>
-              <label htmlFor="post-title">Title</label>
+              <label htmlFor="post-title">{translate(locale, "notice.postTitle")}</label>
               <input
                 id="post-title"
                 maxLength={100}
@@ -98,7 +106,7 @@ export default async function NoticeBoardPage({ searchParams }) {
             </p>
 
             <p>
-              <label htmlFor="post-content">Message</label>
+              <label htmlFor="post-content">{translate(locale, "notice.message")}</label>
               <textarea
                 id="post-content"
                 maxLength={2000}
@@ -110,20 +118,23 @@ export default async function NoticeBoardPage({ searchParams }) {
 
             <p>
               <small>
-                Tag household members with their handle
-                {mentionHandles.length ? `: ${mentionHandles.join(", ")}` : "."}
+                {translate(locale, "notice.mentionHelp", {
+                  handles: mentionHandles.length
+                    ? `: ${mentionHandles.join(", ")}`
+                    : ".",
+                })}
               </small>
             </p>
 
-            <button type="submit">Publish post</button>
+            <button type="submit">{translate(locale, "notice.publish")}</button>
           </form>
         </section>
 
         {selectedPost ? (
           <>
             <section>
-              <h2>Posts</h2>
-              <nav aria-label="Notice-board posts">
+              <h2>{translate(locale, "notice.posts")}</h2>
+              <nav aria-label={translate(locale, "notice.posts")}>
                 <ul>
                   {posts.map((post) => {
                     const postId = post._id.toHexString();
@@ -139,8 +150,10 @@ export default async function NoticeBoardPage({ searchParams }) {
                           {post.title}
                         </Link>{" "}
                         <small>
-                          by {getMemberName(members, post.userId)} on{" "}
-                          {formatDate(post.createdAt)}
+                          {translate(locale, "notice.byOn", {
+                            name: getMemberName(members, post.userId, translate(locale, "common.unknownMember")),
+                            date: formatDate(post.createdAt, locale),
+                          })}
                         </small>
                       </li>
                     );
@@ -149,16 +162,16 @@ export default async function NoticeBoardPage({ searchParams }) {
               </nav>
 
               {postPage > 1 || hasNextPostPage ? (
-                <nav aria-label="Notice-board page navigation">
+                <nav aria-label={translate(locale, "notice.pageNavigation")}>
                   {postPage > 1 ? (
                     <Link href={`/notice-board?page=${postPage - 1}`}>
-                      Previous posts
+                      {translate(locale, "notice.previousPosts")}
                     </Link>
                   ) : null}
                   {postPage > 1 && hasNextPostPage ? " | " : null}
                   {hasNextPostPage ? (
                     <Link href={`/notice-board?page=${postPage + 1}`}>
-                      Next posts
+                      {translate(locale, "notice.nextPosts")}
                     </Link>
                   ) : null}
                 </nav>
@@ -170,13 +183,21 @@ export default async function NoticeBoardPage({ searchParams }) {
               <p>{selectedPost.content}</p>
               <p>
                 <small>
-                  Posted by {getMemberName(members, selectedPost.userId)} on{" "}
-                  {formatDate(selectedPost.createdAt)}
+                  {translate(locale, "notice.postedBy", {
+                    name: getMemberName(members, selectedPost.userId, translate(locale, "common.unknownMember")),
+                    date: formatDate(selectedPost.createdAt, locale),
+                  })}
                 </small>
               </p>
 
               <h3 id="comments">
-                {commentCount} {commentCount === 1 ? "comment" : "comments"}
+                {translate(
+                  locale,
+                  commentCount === 1
+                    ? "notice.commentCount"
+                    : "notice.commentsCount",
+                  { count: commentCount },
+                )}
               </h3>
 
               {comments.length ? (
@@ -185,8 +206,10 @@ export default async function NoticeBoardPage({ searchParams }) {
                     <li key={comment._id.toHexString()}>
                       <p>{comment.content}</p>
                       <small>
-                        {getMemberName(members, comment.userId)} on{" "}
-                        {formatDate(comment.createdAt)}
+                        {translate(locale, "notice.byOn", {
+                          name: getMemberName(members, comment.userId, translate(locale, "common.unknownMember")),
+                          date: formatDate(comment.createdAt, locale),
+                        })}
                       </small>
                     </li>
                   ))}
@@ -194,18 +217,18 @@ export default async function NoticeBoardPage({ searchParams }) {
               ) : (
                 <p>
                   {commentCount
-                    ? "No comments are available on this page."
-                    : "No comments have been added."}
+                    ? translate(locale, "notice.noCommentsPage")
+                    : translate(locale, "notice.noComments")}
                 </p>
               )}
 
               {commentPage > 1 || hasNextCommentPage ? (
-                <nav aria-label="Comment page navigation">
+                <nav aria-label={translate(locale, "notice.commentNavigation")}>
                   {commentPage > 1 ? (
                     <Link
                       href={`/notice-board?post=${selectedPost._id.toHexString()}&page=${postPage}&commentsPage=${commentPage - 1}#comments`}
                     >
-                      Previous comments
+                      {translate(locale, "notice.previousComments")}
                     </Link>
                   ) : null}
                   {commentPage > 1 && hasNextCommentPage ? " | " : null}
@@ -213,14 +236,14 @@ export default async function NoticeBoardPage({ searchParams }) {
                     <Link
                       href={`/notice-board?post=${selectedPost._id.toHexString()}&page=${postPage}&commentsPage=${commentPage + 1}#comments`}
                     >
-                      Next comments
+                      {translate(locale, "notice.nextComments")}
                     </Link>
                   ) : null}
                 </nav>
               ) : null}
 
               <section aria-labelledby="add-comment-heading" id="add-comment">
-                <h3 id="add-comment-heading">Add a comment</h3>
+                <h3 id="add-comment-heading">{translate(locale, "notice.addComment")}</h3>
                 <form action={addCommentAction}>
                   <input
                     name="postId"
@@ -228,7 +251,7 @@ export default async function NoticeBoardPage({ searchParams }) {
                     value={selectedPost._id.toHexString()}
                   />
                   <p>
-                    <label htmlFor="comment-content">Comment</label>
+                    <label htmlFor="comment-content">{translate(locale, "notice.commentLabel")}</label>
                     <textarea
                       id="comment-content"
                       maxLength={1000}
@@ -238,23 +261,23 @@ export default async function NoticeBoardPage({ searchParams }) {
                     />
                   </p>
                   <p>
-                    <small>Mentions such as @username are always delivered.</small>
+                    <small>{translate(locale, "notice.mentionsAlways")}</small>
                   </p>
-                  <button type="submit">Add comment</button>
+                  <button type="submit">{translate(locale, "notice.addComment")}</button>
                 </form>
               </section>
             </article>
           </>
         ) : postPage > 1 ? (
           <p>
-            No posts are available on this page.{" "}
+            {translate(locale, "notice.noPostsPage")}{" "}
             <Link href={`/notice-board?page=${postPage - 1}`}>
-              View the previous page
+              {translate(locale, "notice.previousPage")}
             </Link>
             .
           </p>
         ) : (
-          <p>No notice-board posts have been created.</p>
+          <p>{translate(locale, "dashboard.noPosts")}</p>
         )}
       </main>
     </>

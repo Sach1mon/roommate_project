@@ -6,15 +6,19 @@ import {
   getChoreStatusLabel,
   getMemberName,
 } from "@/lib/utils/display.js";
+import { translate } from "@/lib/i18n/translate.js";
 
-function formatLastRotation(date) {
-  return date instanceof Date ? formatDate(date) : "Not rotated yet";
+function formatLastRotation(date, locale) {
+  return date instanceof Date
+    ? formatDate(date, locale)
+    : translate(locale, "chores.notRotated");
 }
 
 export default function AdminChoreManagement({
   chores,
   feedbackMessage,
   household,
+  locale,
   members,
 }) {
   const minimumDeadline = new Date().toISOString().slice(0, 10);
@@ -31,14 +35,14 @@ export default function AdminChoreManagement({
 
   return (
     <section id="chore-management">
-      <h2>Manage chores</h2>
+      <h2>{translate(locale, "chores.manage")}</h2>
 
       {feedbackMessage ? <p role="status">{feedbackMessage}</p> : null}
 
-      <h3>Add a chore</h3>
+      <h3>{translate(locale, "chores.add")}</h3>
       {participatingMembers.length ? (
         <form action={createChoreAction}>
-          <label htmlFor="chore-description">Description</label>
+          <label htmlFor="chore-description">{translate(locale, "chores.description")}</label>
           <input
             id="chore-description"
             maxLength="200"
@@ -47,26 +51,26 @@ export default function AdminChoreManagement({
             type="text"
           />
 
-          <label htmlFor="chore-assignee">Assign to</label>
+          <label htmlFor="chore-assignee">{translate(locale, "chores.assignTo")}</label>
           <select id="chore-assignee" name="assignedUserId" required>
-            <option value="">Choose a household member</option>
+            <option value="">{translate(locale, "chores.chooseMember")}</option>
             {participatingMembers.map((member) => (
               <option
                 key={member._id.toHexString()}
                 value={member._id.toHexString()}
               >
-                {member.name} {member.role === "admin" ? "(Admin)" : ""}
+                {member.name} {member.role === "admin" ? `(${translate(locale, "common.admin")})` : ""}
               </option>
             ))}
           </select>
 
-          <label htmlFor="chore-type">Schedule</label>
+          <label htmlFor="chore-type">{translate(locale, "chores.schedule")}</label>
           <select id="chore-type" name="choreType" required>
-            <option value="weekly">Weekly</option>
-            <option value="monthly">Monthly</option>
+            <option value="weekly">{translate(locale, "common.weekly")}</option>
+            <option value="monthly">{translate(locale, "common.monthly")}</option>
           </select>
 
-          <label htmlFor="chore-deadline">First deadline</label>
+          <label htmlFor="chore-deadline">{translate(locale, "chores.firstDeadline")}</label>
           <input
             id="chore-deadline"
             min={minimumDeadline}
@@ -75,26 +79,23 @@ export default function AdminChoreManagement({
             type="date"
           />
 
-          <button type="submit">Add chore</button>
+          <button type="submit">{translate(locale, "chores.addButton")}</button>
         </form>
       ) : (
-        <p>A participating household member is needed before adding chores.</p>
+        <p>{translate(locale, "chores.memberRequired")}</p>
       )}
 
-      <h3>Rotate assignments</h3>
-      <p>
-        Each rotation moves chores to the next household member, clears prior
-        completion details, and advances the deadline.
-      </p>
+      <h3>{translate(locale, "chores.rotate")}</h3>
+      <p>{translate(locale, "chores.rotateHelp")}</p>
       <dl>
-        <dt>Last weekly rotation</dt>
+        <dt>{translate(locale, "chores.lastWeeklyRotation")}</dt>
         <dd>
-          {formatLastRotation(household.choreAssignmentsRotatedAt?.weekly)}
+          {formatLastRotation(household.choreAssignmentsRotatedAt?.weekly, locale)}
         </dd>
 
-        <dt>Last monthly rotation</dt>
+        <dt>{translate(locale, "chores.lastMonthlyRotation")}</dt>
         <dd>
-          {formatLastRotation(household.choreAssignmentsRotatedAt?.monthly)}
+          {formatLastRotation(household.choreAssignmentsRotatedAt?.monthly, locale)}
         </dd>
       </dl>
 
@@ -105,7 +106,7 @@ export default function AdminChoreManagement({
           type="submit"
           value="weekly"
         >
-          Rotate weekly assignments
+          {translate(locale, "chores.rotateWeekly")}
         </button>{" "}
         <button
           disabled={notEnoughParticipants || monthlyReviewPending}
@@ -113,48 +114,50 @@ export default function AdminChoreManagement({
           type="submit"
           value="monthly"
         >
-          Rotate monthly assignments
+          {translate(locale, "chores.rotateMonthly")}
         </button>
       </form>
 
       {notEnoughParticipants ? (
-        <p>At least two participating members are needed for rotation.</p>
+        <p>{translate(locale, "chores.rotationMembersRequired")}</p>
       ) : null}
 
       {weeklyReviewPending || monthlyReviewPending ? (
         <p>
-          Resolve pending reviews before rotating their corresponding schedule.
+          {translate(locale, "chores.resolveBeforeRotation")}
         </p>
       ) : null}
 
-      <h3>Existing chores</h3>
+      <h3>{translate(locale, "chores.existing")}</h3>
       {chores.length ? (
         <ul>
           {chores.map((chore) => (
             <li key={chore._id.toHexString()}>
               <strong>{chore.description}</strong>
               <br />
-              {chore.type === "weekly" ? "Weekly" : "Monthly"}
-              {" — Assigned to "}
-              {getMemberName(members, chore.user)}
+              {translate(locale, chore.type === "weekly" ? "common.weekly" : "common.monthly")}
               {" — "}
-              {getChoreStatusLabel(chore.status)}
-              {" — Due "}
-              {formatDate(chore.deadline)}
+              {translate(locale, "dashboard.assignedTo", {
+                name: getMemberName(members, chore.user, translate(locale, "common.unknownMember")),
+              })}
+              {" — "}
+              {getChoreStatusLabel(chore.status, locale)}
+              {` — ${translate(locale, "common.due")} `}
+              {formatDate(chore.deadline, locale)}
 
               {chore.status === "pending_review" ? (
-                <p>Resolve this chore review before deleting it.</p>
+                <p>{translate(locale, "chores.resolveBeforeDelete")}</p>
               ) : (
                 <details>
-                  <summary>Delete chore</summary>
-                  <p>This permanently deletes the chore.</p>
+                  <summary>{translate(locale, "chores.delete")}</summary>
+                  <p>{translate(locale, "chores.deleteWarning")}</p>
                   <form action={deleteChoreAction}>
                     <input
                       name="choreId"
                       type="hidden"
                       value={chore._id.toHexString()}
                     />
-                    <button type="submit">Confirm deletion</button>
+                    <button type="submit">{translate(locale, "chores.confirmDelete")}</button>
                   </form>
                 </details>
               )}
@@ -162,7 +165,7 @@ export default function AdminChoreManagement({
           ))}
         </ul>
       ) : (
-        <p>No chores have been created.</p>
+        <p>{translate(locale, "chores.noneCreated")}</p>
       )}
     </section>
   );
