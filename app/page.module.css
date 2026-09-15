@@ -97,6 +97,7 @@
 }
 
 .authPage > section {
+  min-height: 44.25rem;
   padding: clamp(1.5rem, 3vw, 2.4rem);
   background: rgba(255, 255, 255, 0.92);
   border: 1px solid #d9ece7;

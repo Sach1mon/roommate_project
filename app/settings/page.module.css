@@ -28,6 +28,7 @@
 .settingsPage > section {
   min-width: 0;
   padding: clamp(1.2rem, 2.4vw, 1.7rem);
+  margin: 0;
   background: rgba(255, 255, 255, 0.92);
   border: 1px solid #d9ece7;
   border-radius: 1.05rem;
