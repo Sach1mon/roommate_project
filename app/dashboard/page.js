@@ -171,6 +171,56 @@ export default async function DashboardPage({ searchParams }) {
           </section>
         ) : (
           <div className={styles.dashboardGrid}>
+            <section className={`${styles.dashboardCard} ${styles.rulesCard}`}>
+              <div className={styles.cardHeading}>
+                <div>
+                  <h2>{translate(locale, "dashboard.houseRules")}</h2>
+                  <p>{household.name}</p>
+                </div>
+              </div>
+              <dl>
+                <dt>{translate(locale, "household.id")}</dt>
+                <dd>{household._id.toHexString()}</dd>
+
+                <dt>{translate(locale, "dashboard.yourRole")}</dt>
+                <dd>{translate(locale, user.role === "admin" ? "common.admin" : "common.member")}</dd>
+
+                <dt>{translate(locale, "dashboard.participatingMembers")}</dt>
+                <dd>{participatingMemberCount}</dd>
+              </dl>
+
+              <p className={styles.rulesText} id="house-rules">
+                {household.rules || translate(locale, "dashboard.noRules")}
+              </p>
+              {houseRulesMessage ? (
+                <p aria-live="polite">{houseRulesMessage}</p>
+              ) : null}
+
+              {user.role === "admin" ? (
+                <details open={houseRulesUpdateFailed}>
+                  <summary>{translate(locale, "dashboard.editRules")}</summary>
+                  <form action={updateHouseholdRulesAction}>
+                    <p>
+                      <label htmlFor="household-rules">{translate(locale, "dashboard.houseRules")}</label>
+                      <textarea
+                        defaultValue={household.rules || ""}
+                        id="household-rules"
+                        maxLength={2000}
+                        name="rules"
+                        rows={6}
+                      />
+                    </p>
+                    <p>
+                      <small>
+                        {translate(locale, "dashboard.rulesHelp")}
+                      </small>
+                    </p>
+                    <button type="submit">{translate(locale, "dashboard.saveRules")}</button>
+                  </form>
+                </details>
+              ) : null}
+            </section>
+
             <section className={`${styles.dashboardCard} ${styles.choresCard}`}>
               <div className={styles.cardHeading}>
                 <div>
@@ -227,56 +277,6 @@ export default async function DashboardPage({ searchParams }) {
                   </li>
                 ))}
               </ul>
-            </section>
-
-            <section className={`${styles.dashboardCard} ${styles.rulesCard}`}>
-              <div className={styles.cardHeading}>
-                <div>
-                  <h2>{translate(locale, "dashboard.houseRules")}</h2>
-                  <p>{household.name}</p>
-                </div>
-              </div>
-              <dl>
-                <dt>{translate(locale, "household.id")}</dt>
-                <dd>{household._id.toHexString()}</dd>
-
-                <dt>{translate(locale, "dashboard.yourRole")}</dt>
-                <dd>{translate(locale, user.role === "admin" ? "common.admin" : "common.member")}</dd>
-
-                <dt>{translate(locale, "dashboard.participatingMembers")}</dt>
-                <dd>{participatingMemberCount}</dd>
-              </dl>
-
-              <p className={styles.rulesText} id="house-rules">
-                {household.rules || translate(locale, "dashboard.noRules")}
-              </p>
-              {houseRulesMessage ? (
-                <p aria-live="polite">{houseRulesMessage}</p>
-              ) : null}
-
-              {user.role === "admin" ? (
-                <details open={houseRulesUpdateFailed}>
-                  <summary>{translate(locale, "dashboard.editRules")}</summary>
-                  <form action={updateHouseholdRulesAction}>
-                    <p>
-                      <label htmlFor="household-rules">{translate(locale, "dashboard.houseRules")}</label>
-                      <textarea
-                        defaultValue={household.rules || ""}
-                        id="household-rules"
-                        maxLength={2000}
-                        name="rules"
-                        rows={6}
-                      />
-                    </p>
-                    <p>
-                      <small>
-                        {translate(locale, "dashboard.rulesHelp")}
-                      </small>
-                    </p>
-                    <button type="submit">{translate(locale, "dashboard.saveRules")}</button>
-                  </form>
-                </details>
-              ) : null}
             </section>
 
             <section className={`${styles.dashboardCard} ${styles.postsCard}`}>
