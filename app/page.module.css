@@ -132,7 +132,7 @@
   color: #78939b;
 }
 
-.authPage :global(button[type="submit"]) {
+.authPage > section :global(button[type="submit"]) {
   width: 100%;
   padding: 0.72rem 1rem;
   font-weight: 800;
