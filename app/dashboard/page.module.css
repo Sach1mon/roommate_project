@@ -4,11 +4,14 @@
   --accent-bg: #f8fffd;
   --bg: #f5fcfa;
   --text: #1d4352;
+  align-content: start;
   grid-template-columns: 1fr minmax(0, 90rem) 1fr;
+  min-height: 100vh;
   background:
     radial-gradient(circle at 8% 18%, rgba(194, 238, 226, 0.42), transparent 24rem),
     radial-gradient(circle at 88% 35%, rgba(209, 244, 236, 0.5), transparent 28rem),
     #f7fcfb;
+  background-repeat: no-repeat;
 }
 
 .dashboardMain {
@@ -25,7 +28,8 @@
   margin-bottom: 1.5rem;
 }
 
-.dashboardIntro:has(+ .setupCard) {
+.dashboardIntro:has(+ .setupCard),
+.dashboardIntro:has(+ .dashboardGrid > .setupCard) {
   align-items: center;
   justify-content: center;
   text-align: center;
