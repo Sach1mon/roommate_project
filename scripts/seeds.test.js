@@ -71,3 +71,22 @@ test("seed data includes a host who is a member in another household", async () 
   assert.ok(relatedHouseholdCount > 1);
   assert.ok(guestRelationship);
 });
+
+test("seeded household notifications reference a valid member and household", async () => {
+  const seedData = await seedDataPromise;
+  const householdIds = new Set(
+    seedData.households.map((household) => household._id.toHexString()),
+  );
+  const relationships = new Set(
+    seedData.house_users.map(
+      (houseUser) => `${houseUser.householdId}:${houseUser.userId}`,
+    ),
+  );
+
+  for (const notification of seedData.notifications) {
+    assert.ok(householdIds.has(notification.householdId));
+    assert.ok(
+      relationships.has(`${notification.householdId}:${notification.userId}`),
+    );
+  }
+});

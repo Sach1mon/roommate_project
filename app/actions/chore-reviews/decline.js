@@ -94,6 +94,7 @@ export async function declineChoreCompletionAction(formData) {
     }
   }
   await notifyUser({
+    householdId,
     user: reviewedUser,
     settingName: "choreCompletionReviews",
     type: "chore_completion_declined",

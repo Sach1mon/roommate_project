@@ -79,7 +79,15 @@ export default function Header({
               <ul>
                 {notifications.map((notification) => (
                   <li key={notification.id}>
-                    <p>{translateNotification(locale, notification)}</p>
+                    <p>
+                      {notification.householdName ? (
+                        <>
+                          <strong>{notification.householdName}</strong>
+                          {": "}
+                        </>
+                      ) : null}
+                      {translateNotification(locale, notification)}
+                    </p>
                     <small>{notificationTime(notification.createdAt, locale)}</small>
                     {!notification.read ? (
                       <form action={markNotificationReadAction}>

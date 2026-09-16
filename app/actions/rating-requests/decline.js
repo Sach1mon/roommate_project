@@ -66,6 +66,7 @@ export async function declineRatingRequestAction(formData) {
   }
 
   await notifyUser({
+    householdId,
     user: reviewer,
     settingName: "ratingRequestDecisions",
     type: "rating_request_declined",
