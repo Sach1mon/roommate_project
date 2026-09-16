@@ -37,7 +37,7 @@ test("every seeded host has a house-user relationship", async () => {
   }
 });
 
-test("seed data includes a host who can select multiple households", async () => {
+test("seed data includes a host who is a member in another household", async () => {
   const seedData = await seedDataPromise;
   const hostedHouseholdCounts = new Map();
 
@@ -54,9 +54,20 @@ test("seed data includes a host who can select multiple households", async () =>
   assert.ok(multipleHouseholdHost);
 
   const [hostUserId] = multipleHouseholdHost;
+  const hostedHouseholdIds = new Set(
+    seedData.households
+      .filter((household) => household.userId === hostUserId)
+      .map((household) => household._id.toHexString()),
+  );
   const relatedHouseholdCount = seedData.house_users.filter(
     (houseUser) => houseUser.userId === hostUserId,
   ).length;
+  const guestRelationship = seedData.house_users.find(
+    (houseUser) =>
+      houseUser.userId === hostUserId &&
+      !hostedHouseholdIds.has(houseUser.householdId),
+  );
 
   assert.ok(relatedHouseholdCount > 1);
+  assert.ok(guestRelationship);
 });
