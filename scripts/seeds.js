@@ -654,6 +654,7 @@ async function createSeedData() {
         {
             _id: ids.notifications.alexChoreDeadline,
             userId: alexId,
+            householdId: mapleHouseId,
             type: "chore_deadline",
             message: "Your kitchen cleaning chore is due on September 13.",
             deduplicationKey: `chore-deadline:${referenceId(ids.chores.kitchen)}:2026-09-13T23:59:59.999Z`,
@@ -663,6 +664,7 @@ async function createSeedData() {
         {
             _id: ids.notifications.jamieRatingChanged,
             userId: jamieId,
+            householdId: mapleHouseId,
             type: "rating_changed",
             message: "Your roommate rating has changed to 45.",
             createdAt: new Date("2026-09-07T05:00:00.000Z"),
@@ -671,6 +673,7 @@ async function createSeedData() {
         {
             _id: ids.notifications.jamieRatingApproved,
             userId: jamieId,
+            householdId: mapleHouseId,
             type: "rating_request_approved",
             message: "Your rating request for Priya was approved by an administrator.",
             createdAt: new Date("2026-09-06T05:00:00.000Z"),
@@ -679,6 +682,7 @@ async function createSeedData() {
         {
             _id: ids.notifications.alexChoreApproved,
             userId: alexId,
+            householdId: mapleHouseId,
             type: "chore_completion_approved",
             message: "Your living-room chore was approved and rated.",
             createdAt: new Date("2026-09-06T02:00:00.000Z"),
@@ -687,6 +691,7 @@ async function createSeedData() {
         {
             _id: ids.notifications.jamieChoreDeclined,
             userId: jamieId,
+            householdId: mapleHouseId,
             type: "chore_completion_declined",
             message: "Your recycling submission needs another photo showing the sorted glass.",
             createdAt: new Date("2026-09-08T03:20:00.000Z"),
@@ -695,6 +700,7 @@ async function createSeedData() {
         {
             _id: ids.notifications.minseoReassignment,
             userId: minseoId,
+            householdId: mapleHouseId,
             type: "chore_reassignment_reminder",
             message: "Weekly chores need to be reassigned for the next household schedule.",
             deduplicationKey: `chore-reassignment:${mapleHouseId}:weekly:2026-09-07T00:00:00.000Z`,
@@ -704,6 +710,7 @@ async function createSeedData() {
         {
             _id: ids.notifications.minseoRatingPending,
             userId: minseoId,
+            householdId: mapleHouseId,
             type: "rating_request_pending",
             message: "A new roommate rating request is waiting for review.",
             createdAt: new Date("2026-09-08T04:01:00.000Z"),
@@ -712,6 +719,7 @@ async function createSeedData() {
         {
             _id: ids.notifications.minseoChorePending,
             userId: minseoId,
+            householdId: mapleHouseId,
             type: "chore_completion_pending",
             message: "Two completed chores are waiting for your review.",
             createdAt: new Date("2026-09-08T03:00:00.000Z"),
@@ -720,6 +728,7 @@ async function createSeedData() {
         {
             _id: ids.notifications.priyaNewPost,
             userId: priyaId,
+            householdId: mapleHouseId,
             type: "new_post",
             message: "Minseo posted: Grocery delivery on Friday.",
             createdAt: new Date("2026-09-08T08:30:00.000Z"),
@@ -728,6 +737,7 @@ async function createSeedData() {
         {
             _id: ids.notifications.alexNewComment,
             userId: alexId,
+            householdId: mapleHouseId,
             type: "new_comment",
             message: "Priya commented on Grocery delivery on Friday.",
             createdAt: new Date("2026-09-08T09:05:00.000Z"),
@@ -736,6 +746,7 @@ async function createSeedData() {
         {
             _id: ids.notifications.jamieMention,
             userId: jamieId,
+            householdId: mapleHouseId,
             type: "mention",
             message: "Minseo mentioned you in a notice-board comment.",
             createdAt: new Date("2026-09-08T09:10:00.000Z"),
@@ -744,6 +755,7 @@ async function createSeedData() {
         {
             _id: ids.notifications.jordanRatingPending,
             userId: jordanId,
+            householdId: riversideFlatId,
             type: "rating_request_pending",
             message: "A new roommate rating request is waiting for review.",
             createdAt: new Date("2026-09-07T02:01:00.000Z"),
@@ -752,6 +764,7 @@ async function createSeedData() {
         {
             _id: ids.notifications.caseyNewPost,
             userId: caseyId,
+            householdId: riversideFlatId,
             type: "new_post",
             message: "Jordan posted: Dinner together this weekend.",
             createdAt: new Date("2026-09-08T06:00:00.000Z"),

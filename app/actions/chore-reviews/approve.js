@@ -12,7 +12,10 @@ import { preserveChoreCompletion } from "@/lib/member-activity-history.js";
 import { requireHouseholdAdmin } from "@/lib/current-user.js";
 import { db } from "@/lib/db.js";
 import { getHouseUserProfile } from "@/lib/house-users.js";
-import { notifyUser } from "@/lib/notifications.js";
+import {
+  notifyRatingChanged,
+  notifyUser,
+} from "@/lib/notifications.js";
 import { applyRatingToUser } from "@/lib/user-ratings.js";
 
 export async function approveChoreCompletionAction(formData) {
@@ -176,18 +179,17 @@ export async function approveChoreCompletionAction(formData) {
 
   await Promise.all([
     notifyUser({
+      householdId,
       user: reviewedUser,
       settingName: "choreCompletionReviews",
       type: "chore_completion_approved",
       messageKey: "notifications.choreApproved",
       messageParams: { description: chore.description, rating },
     }),
-    notifyUser({
+    notifyRatingChanged({
+      householdId,
       user: reviewedUser,
-      settingName: "ratingChanges",
-      type: "rating_changed",
-      messageKey: "notifications.ratingChanged",
-      messageParams: { rating: updatedRating },
+      rating: updatedRating,
     }),
   ]);
 

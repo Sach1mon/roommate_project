@@ -6,6 +6,7 @@ import { redirect } from "next/navigation";
 import { requireCurrentUser } from "@/lib/current-user.js";
 import { db } from "@/lib/db.js";
 import { houseUsersCollectionName } from "@/lib/house-users.js";
+import { getCanonicalObjectIdString } from "@/lib/utils/object-id.js";
 
 function readFormValue(formData, fieldName) {
   const value = formData.get(fieldName);
@@ -67,9 +68,10 @@ export async function joinHouseholdAction(previousState, formData) {
   const currentUser = await requireCurrentUser();
   const userId = currentUser.userObjectId.toHexString();
 
-  const householdId = readFormValue(formData, "householdId");
+  const submittedHouseholdId = readFormValue(formData, "householdId");
+  const householdId = getCanonicalObjectIdString(submittedHouseholdId);
 
-  if (!ObjectId.isValid(householdId)) {
+  if (!householdId) {
     return { messageKey: "household.notFound" };
   }
 
