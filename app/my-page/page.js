@@ -172,7 +172,7 @@ export default async function MyPage({ searchParams }) {
           </dd>
         </dl>
 
-        {isAdmin ? <CreateHousehold locale={locale} /> : null}
+        <CreateHousehold locale={locale} />
 
         <WeeklyActivityHistory
           activityGroups={activityGroups}

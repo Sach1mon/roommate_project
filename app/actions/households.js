@@ -16,20 +16,6 @@ function readFormValue(formData, fieldName) {
 export async function createHouseholdAction(previousState, formData) {
   const currentUser = await requireCurrentUser();
   const userId = currentUser.userObjectId.toHexString();
-  const [existingHouseUser, hostedHousehold] = await Promise.all([
-    db.collection(houseUsersCollectionName).findOne(
-      { userId },
-      { projection: { _id: 1 } },
-    ),
-    db.collection("households").findOne(
-      { userId },
-      { projection: { _id: 1 } },
-    ),
-  ]);
-
-  if (existingHouseUser && !hostedHousehold) {
-    redirect("/dashboard");
-  }
 
   const name = readFormValue(formData, "name");
 
@@ -80,14 +66,6 @@ export async function createHouseholdAction(previousState, formData) {
 export async function joinHouseholdAction(previousState, formData) {
   const currentUser = await requireCurrentUser();
   const userId = currentUser.userObjectId.toHexString();
-
-  const existingHouseUser = await db
-    .collection(houseUsersCollectionName)
-    .findOne({ userId }, { projection: { _id: 1 } });
-
-  if (existingHouseUser) {
-    redirect("/dashboard");
-  }
 
   const householdId = readFormValue(formData, "householdId");
 
