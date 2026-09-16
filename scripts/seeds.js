@@ -16,6 +16,7 @@ const ids = {
     households: {
         mapleHouse: createObjectId(101),
         riversideFlat: createObjectId(102),
+        gardenStudio: createObjectId(103),
     },
     users: {
         minseo: createObjectId(201),
@@ -88,6 +89,16 @@ const ids = {
     choreCompletions: {
         kitchenPreviousWeek: createObjectId(901),
     },
+    houseUsers: {
+        minseoMaple: createObjectId(1001),
+        alexMaple: createObjectId(1002),
+        jamieMaple: createObjectId(1003),
+        priyaMaple: createObjectId(1004),
+        jordanRiverside: createObjectId(1005),
+        caseyRiverside: createObjectId(1006),
+        minseoRiverside: createObjectId(1007),
+        minseoGardenStudio: createObjectId(1008),
+    },
 };
 
 function referenceId(objectId) {
@@ -115,6 +126,7 @@ async function createSeedData() {
 
     const mapleHouseId = referenceId(ids.households.mapleHouse);
     const riversideFlatId = referenceId(ids.households.riversideFlat);
+    const gardenStudioId = referenceId(ids.households.gardenStudio);
 
     const minseoId = referenceId(ids.users.minseo);
     const alexId = referenceId(ids.users.alex);
@@ -128,6 +140,7 @@ async function createSeedData() {
             _id: ids.households.mapleHouse,
             name: "Maple House",
             rules: "Clean shared spaces after use. Keep quiet hours from 10 PM to 7 AM. Tell the household before inviting overnight guests.",
+            userId: minseoId,
             choreAssignmentsRotatedAt: {
                 weekly: null,
                 monthly: null,
@@ -137,6 +150,17 @@ async function createSeedData() {
             _id: ids.households.riversideFlat,
             name: "Riverside Flat",
             rules: "Take turns buying shared supplies. Lock the balcony door before leaving. Keep the entryway clear.",
+            userId: jordanId,
+            choreAssignmentsRotatedAt: {
+                weekly: null,
+                monthly: null,
+            },
+        },
+        {
+            _id: ids.households.gardenStudio,
+            name: "Garden Studio",
+            rules: "Keep the shared entrance clear and close the garden gate.",
+            userId: minseoId,
             choreAssignmentsRotatedAt: {
                 weekly: null,
                 monthly: null,
@@ -154,10 +178,6 @@ async function createSeedData() {
             image: null,
             createdAt: new Date("2026-08-01T09:00:00.000Z"),
             updatedAt: new Date("2026-09-08T09:00:00.000Z"),
-            householdId: mapleHouseId,
-            participatesAsMember: false,
-            role: "admin",
-            rating: 72,
             notificationSettings: createNotificationSettings({
                 newPosts: false,
             }),
@@ -171,10 +191,6 @@ async function createSeedData() {
             image: null,
             createdAt: new Date("2026-08-02T09:00:00.000Z"),
             updatedAt: new Date("2026-09-08T09:00:00.000Z"),
-            householdId: mapleHouseId,
-            participatesAsMember: true,
-            role: "user",
-            rating: 58,
             notificationSettings: createNotificationSettings(),
         },
         {
@@ -186,10 +202,6 @@ async function createSeedData() {
             image: null,
             createdAt: new Date("2026-08-03T09:00:00.000Z"),
             updatedAt: new Date("2026-09-08T09:00:00.000Z"),
-            householdId: mapleHouseId,
-            participatesAsMember: true,
-            role: "user",
-            rating: 45,
             notificationSettings: createNotificationSettings({
                 choreDeadlines: false,
                 newPosts: false,
@@ -204,10 +216,6 @@ async function createSeedData() {
             image: null,
             createdAt: new Date("2026-08-04T09:00:00.000Z"),
             updatedAt: new Date("2026-09-08T09:00:00.000Z"),
-            householdId: mapleHouseId,
-            participatesAsMember: true,
-            role: "user",
-            rating: 81,
             notificationSettings: createNotificationSettings({
                 newComments: false,
             }),
@@ -221,10 +229,6 @@ async function createSeedData() {
             image: null,
             createdAt: new Date("2026-08-05T09:00:00.000Z"),
             updatedAt: new Date("2026-09-08T09:00:00.000Z"),
-            householdId: riversideFlatId,
-            participatesAsMember: true,
-            role: "admin",
-            rating: 67,
             notificationSettings: createNotificationSettings(),
         },
         {
@@ -236,13 +240,92 @@ async function createSeedData() {
             image: null,
             createdAt: new Date("2026-08-06T09:00:00.000Z"),
             updatedAt: new Date("2026-09-08T09:00:00.000Z"),
-            householdId: riversideFlatId,
-            participatesAsMember: true,
-            role: "user",
-            rating: 50,
             notificationSettings: createNotificationSettings({
                 ratingChanges: false,
             }),
+        },
+    ];
+
+    const houseUsers = [
+        {
+            _id: ids.houseUsers.minseoMaple,
+            householdId: mapleHouseId,
+            userId: minseoId,
+            participatesAsMember: false,
+            rating: 72,
+            appliedRatingEvents: [],
+            createdAt: new Date("2026-08-01T09:00:00.000Z"),
+            updatedAt: new Date("2026-09-08T09:00:00.000Z"),
+        },
+        {
+            _id: ids.houseUsers.alexMaple,
+            householdId: mapleHouseId,
+            userId: alexId,
+            participatesAsMember: true,
+            rating: 58,
+            appliedRatingEvents: [],
+            createdAt: new Date("2026-08-02T09:00:00.000Z"),
+            updatedAt: new Date("2026-09-08T09:00:00.000Z"),
+        },
+        {
+            _id: ids.houseUsers.jamieMaple,
+            householdId: mapleHouseId,
+            userId: jamieId,
+            participatesAsMember: true,
+            rating: 45,
+            appliedRatingEvents: [],
+            createdAt: new Date("2026-08-03T09:00:00.000Z"),
+            updatedAt: new Date("2026-09-08T09:00:00.000Z"),
+        },
+        {
+            _id: ids.houseUsers.priyaMaple,
+            householdId: mapleHouseId,
+            userId: priyaId,
+            participatesAsMember: true,
+            rating: 81,
+            appliedRatingEvents: [],
+            createdAt: new Date("2026-08-04T09:00:00.000Z"),
+            updatedAt: new Date("2026-09-08T09:00:00.000Z"),
+        },
+        {
+            _id: ids.houseUsers.jordanRiverside,
+            householdId: riversideFlatId,
+            userId: jordanId,
+            participatesAsMember: true,
+            rating: 67,
+            appliedRatingEvents: [],
+            createdAt: new Date("2026-08-05T09:00:00.000Z"),
+            updatedAt: new Date("2026-09-08T09:00:00.000Z"),
+        },
+        {
+            _id: ids.houseUsers.caseyRiverside,
+            householdId: riversideFlatId,
+            userId: caseyId,
+            participatesAsMember: true,
+            rating: 50,
+            appliedRatingEvents: [],
+            createdAt: new Date("2026-08-06T09:00:00.000Z"),
+            updatedAt: new Date("2026-09-08T09:00:00.000Z"),
+        },
+        {
+            _id: ids.houseUsers.minseoRiverside,
+            householdId: riversideFlatId,
+            userId: minseoId,
+            participatesAsMember: true,
+            rating: 50,
+            appliedRatingEvents: [],
+            createdAt: new Date("2026-09-07T09:00:00.000Z"),
+            updatedAt: new Date("2026-09-08T09:00:00.000Z"),
+        },
+        {
+            _id: ids.houseUsers.minseoGardenStudio,
+            householdId: gardenStudioId,
+            userId: minseoId,
+            participatesAsMember: true,
+            rating: 50,
+            appliedRatingEvents: [],
+            createdAt: new Date("2026-09-08T09:00:00.000Z"),
+            updatedAt: new Date("2026-09-08T09:00:00.000Z"),
         },
     ];
 
@@ -678,6 +761,7 @@ async function createSeedData() {
 
     return {
         households,
+        house_users: houseUsers,
         user: users,
         account: accounts,
         chores,

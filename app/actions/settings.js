@@ -19,30 +19,39 @@ function readPasswordValue(formData, fieldName) {
   return typeof value === "string" ? value : "";
 }
 
+function settingsLocation(formData, result) {
+  const householdId = readTextValue(formData, "householdId");
+  const householdQuery = householdId
+    ? `&householdId=${encodeURIComponent(householdId)}`
+    : "";
+
+  return `/settings?account=${result}${householdQuery}`;
+}
+
 export async function updateEmailAction(formData) {
   const { session, userObjectId } = await requireCurrentUser();
   const email = readTextValue(formData, "email").toLowerCase();
   const validEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 
   if (!validEmail) {
-    redirect("/settings?account=email-invalid");
+    redirect(settingsLocation(formData, "email-invalid"));
   }
 
   if (email === session.user.email.toLowerCase()) {
-    redirect("/settings?account=email-same");
+    redirect(settingsLocation(formData, "email-same"));
   }
 
   try {
     await auth.api.changeEmail({
       body: {
         newEmail: email,
-        callbackURL: "/settings",
+        callbackURL: settingsLocation(formData, "email-updated"),
       },
       headers: await headers(),
     });
   } catch (error) {
     console.error(error);
-    redirect("/settings?account=email-error");
+    redirect(settingsLocation(formData, "email-error"));
   }
 
   const updatedUser = await db.collection("user").findOne(
@@ -51,10 +60,10 @@ export async function updateEmailAction(formData) {
   );
 
   if (updatedUser?.email !== email) {
-    redirect("/settings?account=email-unavailable");
+    redirect(settingsLocation(formData, "email-unavailable"));
   }
 
-  redirect("/settings?account=email-updated");
+  redirect(settingsLocation(formData, "email-updated"));
 }
 
 export async function updatePasswordAction(formData) {
@@ -69,7 +78,7 @@ export async function updatePasswordAction(formData) {
     newPassword.length < 8 ||
     newPassword !== confirmPassword
   ) {
-    redirect("/settings?account=password-invalid");
+    redirect(settingsLocation(formData, "password-invalid"));
   }
 
   try {
@@ -83,8 +92,8 @@ export async function updatePasswordAction(formData) {
     });
   } catch (error) {
     console.error(error);
-    redirect("/settings?account=password-error");
+    redirect(settingsLocation(formData, "password-error"));
   }
 
-  redirect("/settings?account=password-updated");
+  redirect(settingsLocation(formData, "password-updated"));
 }

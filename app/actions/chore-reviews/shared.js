@@ -16,13 +16,15 @@ export function readReviewRating(formData) {
     : null;
 }
 
-export function redirectToAdminReviews(message) {
-  redirect(`/my-page?reviewMessage=${encodeURIComponent(message)}#admin-reviews`);
+export function redirectToAdminReviews(message, householdId) {
+  redirect(
+    `/my-page?householdId=${householdId}&reviewMessage=${encodeURIComponent(message)}#admin-reviews`,
+  );
 }
 
-export function redirectToPersonalChores(message) {
+export function redirectToPersonalChores(message, householdId) {
   redirect(
-    `/my-page?completionMessage=${encodeURIComponent(message)}#my-chores`,
+    `/my-page?householdId=${householdId}&completionMessage=${encodeURIComponent(message)}#my-chores`,
   );
 }
 

@@ -11,27 +11,36 @@ import {
 import { preserveChoreCompletion } from "@/lib/member-activity-history.js";
 import { requireHouseholdAdmin } from "@/lib/current-user.js";
 import { db } from "@/lib/db.js";
+import { getHouseUserProfile } from "@/lib/house-users.js";
 import { notifyUser } from "@/lib/notifications.js";
 import { applyRatingToUser } from "@/lib/user-ratings.js";
 
 export async function approveChoreCompletionAction(formData) {
+  const submittedHouseholdId = readReviewMessage(formData, "householdId");
   const { householdId, session, user: administrator } =
-    await requireHouseholdAdmin();
+    await requireHouseholdAdmin(submittedHouseholdId);
   const choreId = formData.get("choreId");
   let rating = readReviewRating(formData);
   let message = readReviewMessage(formData);
 
   if (typeof choreId !== "string" || !ObjectId.isValid(choreId)) {
-    redirectToAdminReviews("The chore completion could not be found.");
+    redirectToAdminReviews(
+      "The chore completion could not be found.",
+      householdId,
+    );
   }
 
   if (!rating) {
-    redirectToAdminReviews("Choose a whole-number rating from 1 to 10.");
+    redirectToAdminReviews(
+      "Choose a whole-number rating from 1 to 10.",
+      householdId,
+    );
   }
 
   if (!message || message.length > 500) {
     redirectToAdminReviews(
       "Enter a review message of no more than 500 characters.",
+      householdId,
     );
   }
 
@@ -43,24 +52,30 @@ export async function approveChoreCompletionAction(formData) {
   });
 
   if (!chore) {
-    redirectToAdminReviews("This chore completion is no longer pending.");
+    redirectToAdminReviews(
+      "This chore completion is no longer pending.",
+      householdId,
+    );
   }
 
   if (!ObjectId.isValid(chore.user)) {
-    redirectToAdminReviews("The assigned household member is invalid.");
+    redirectToAdminReviews(
+      "The assigned household member is invalid.",
+      householdId,
+    );
   }
 
-  const reviewedUser = await db.collection("user").findOne(
-    {
-      _id: new ObjectId(chore.user),
-      householdId,
-      participatesAsMember: { $ne: false },
-    },
-    { projection: { name: 1, notificationSettings: 1, rating: 1 } },
-  );
+  const reviewedUser = await getHouseUserProfile({
+    householdId,
+    participatingOnly: true,
+    userId: chore.user,
+  });
 
   if (!reviewedUser) {
-    redirectToAdminReviews("The assigned household member could not be found.");
+    redirectToAdminReviews(
+      "The assigned household member could not be found.",
+      householdId,
+    );
   }
 
   let approvalEventId = chore.approvalEventId;
@@ -89,6 +104,7 @@ export async function approveChoreCompletionAction(formData) {
     if (claim.modifiedCount !== 1) {
       redirectToAdminReviews(
         "Another administrator started reviewing this chore. Reload and try again.",
+        householdId,
       );
     }
   }
@@ -107,7 +123,10 @@ export async function approveChoreCompletionAction(formData) {
   }
 
   if (updatedRating === null || updatedRating === undefined) {
-    redirectToAdminReviews("The member rating could not be updated. Try again.");
+    redirectToAdminReviews(
+      "The member rating could not be updated. Try again.",
+      householdId,
+    );
   }
 
   const reviewedAt = new Date();
@@ -132,6 +151,7 @@ export async function approveChoreCompletionAction(formData) {
   if (completion.modifiedCount !== 1) {
     redirectToAdminReviews(
       "The rating was applied, but the chore review could not be finalized. Reload and try again.",
+      householdId,
     );
   }
 
@@ -172,5 +192,8 @@ export async function approveChoreCompletionAction(formData) {
   ]);
 
   refreshChoreReviewPages();
-  redirectToAdminReviews("Chore completion approved and rating updated.");
+  redirectToAdminReviews(
+    "Chore completion approved and rating updated.",
+    householdId,
+  );
 }

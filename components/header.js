@@ -27,6 +27,7 @@ function notificationTime(createdAt, locale) {
 
 export default function Header({
   currentPage,
+  householdId,
   notifications = [],
   unreadCount = 0,
   userName,
@@ -40,15 +41,21 @@ export default function Header({
       >
         <strong className={styles.brand}>{translate(locale, "common.roommate")}</strong>
 
-        {navigationLinks.map((link) => (
-          <Link
-            aria-current={currentPage === link.page ? "page" : undefined}
-            href={link.href}
-            key={link.href}
-          >
-            {translate(locale, link.labelKey)}
-          </Link>
-        ))}
+        {navigationLinks.map((link) => {
+          const href = householdId
+            ? `${link.href}?householdId=${householdId}`
+            : link.href;
+
+          return (
+            <Link
+              aria-current={currentPage === link.page ? "page" : undefined}
+              href={href}
+              key={link.href}
+            >
+              {translate(locale, link.labelKey)}
+            </Link>
+          );
+        })}
       </nav>
 
       <nav
@@ -99,7 +106,15 @@ export default function Header({
           <summary>{userName}</summary>
           <div className={styles.profilePanel}>
             <p>
-              <Link href="/settings">{translate(locale, "header.settings")}</Link>
+              <Link
+                href={
+                  householdId
+                    ? `/settings?householdId=${householdId}`
+                    : "/settings"
+                }
+              >
+                {translate(locale, "header.settings")}
+              </Link>
             </p>
             <form action={signOutAction}>
               <button type="submit">{translate(locale, "header.logOut")}</button>

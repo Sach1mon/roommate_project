@@ -6,6 +6,7 @@ import { redirect } from "next/navigation";
 
 import { requireCurrentUser } from "@/lib/current-user.js";
 import { db } from "@/lib/db.js";
+import { getUserHouseholdCapabilities } from "@/lib/house-users.js";
 import {
   getNotificationSettings,
   getVisibleNotificationSettingGroups,
@@ -36,8 +37,16 @@ export async function markNotificationReadAction(formData) {
 
 export async function updateNotificationSettingsAction(formData) {
   const { user, userObjectId } = await requireCurrentUser();
+  const householdId = formData.get("householdId");
+  const selectedHouseholdQuery =
+    typeof householdId === "string" && householdId
+      ? `&householdId=${encodeURIComponent(householdId)}`
+      : "";
   const updatedSettings = getNotificationSettings(user.notificationSettings);
-  const settingGroups = getVisibleNotificationSettingGroups(user);
+  const capabilities = await getUserHouseholdCapabilities(
+    userObjectId.toHexString(),
+  );
+  const settingGroups = getVisibleNotificationSettingGroups(capabilities);
   const visibleSettings = Object.values(settingGroups).flat();
 
   for (const setting of visibleSettings) {
@@ -54,5 +63,5 @@ export async function updateNotificationSettingsAction(formData) {
     },
   );
 
-  redirect("/settings?notifications=updated");
+  redirect(`/settings?notifications=updated${selectedHouseholdQuery}`);
 }

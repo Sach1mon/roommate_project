@@ -4,7 +4,7 @@ import { ObjectId } from "mongodb";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
-import { requireCurrentUser } from "@/lib/current-user.js";
+import { requireHouseholdMember } from "@/lib/current-user.js";
 import { createRatingRequest } from "@/lib/rating-requests.js";
 
 function readTextValue(formData, fieldName) {
@@ -13,21 +13,19 @@ function readTextValue(formData, fieldName) {
   return typeof value === "string" ? value.trim() : "";
 }
 
-function redirectToRatingRequests(message) {
+function redirectToRatingRequests(message, householdId) {
   redirect(
-    `/my-page?ratingRequestMessage=${encodeURIComponent(message)}#rating-requests`,
+    `/my-page?householdId=${householdId}&ratingRequestMessage=${encodeURIComponent(message)}#rating-requests`,
   );
 }
 
 export async function createRatingRequestAction(formData) {
-  const { user, userObjectId } = await requireCurrentUser();
+  const submittedHouseholdId = readTextValue(formData, "householdId");
+  const { houseUser, householdId, isHost, user, userObjectId } =
+    await requireHouseholdMember(submittedHouseholdId);
 
-  if (
-    !user.householdId ||
-    !ObjectId.isValid(user.householdId) ||
-    user.participatesAsMember === false
-  ) {
-    redirect("/dashboard");
+  if (houseUser.participatesAsMember === false) {
+    redirect(`/dashboard?householdId=${householdId}`);
   }
 
   const ratedUserId = readTextValue(formData, "ratedUserId");
@@ -39,21 +37,29 @@ export async function createRatingRequestAction(formData) {
     !ObjectId.isValid(ratedUserId) ||
     ratedUserId === userObjectId.toHexString()
   ) {
-    redirectToRatingRequests("Choose another participating household member.");
+    redirectToRatingRequests(
+      "Choose another participating household member.",
+      householdId,
+    );
   }
 
   if (!Number.isInteger(rating) || rating < 1 || rating > 10) {
-    redirectToRatingRequests("Choose a whole-number rating from 1 to 10.");
+    redirectToRatingRequests(
+      "Choose a whole-number rating from 1 to 10.",
+      householdId,
+    );
   }
 
   if (!message || message.length > 500) {
     redirectToRatingRequests(
       "Enter a review message of no more than 500 characters.",
+      householdId,
     );
   }
 
   const result = await createRatingRequest({
-    householdId: user.householdId,
+    autoApprove: isHost,
+    householdId,
     message,
     ratedUserId,
     rating,
@@ -61,15 +67,31 @@ export async function createRatingRequestAction(formData) {
   });
 
   if (result.status === "invalid-target") {
-    redirectToRatingRequests("Choose another participating household member.");
+    redirectToRatingRequests(
+      "Choose another participating household member.",
+      householdId,
+    );
   }
 
   if (result.status === "cooldown") {
     redirectToRatingRequests(
       "You can review each roommate once every seven days.",
+      householdId,
+    );
+  }
+
+  if (result.status === "approval-error") {
+    redirectToRatingRequests(
+      "The rating could not be applied automatically. Review the pending request and try again.",
+      householdId,
     );
   }
 
   revalidatePath("/my-page");
-  redirectToRatingRequests("Roommate review submitted for administrator approval.");
+  redirectToRatingRequests(
+    result.status === "approved"
+      ? "Rating request approved and rating updated."
+      : "Roommate review submitted for administrator approval.",
+    householdId,
+  );
 }

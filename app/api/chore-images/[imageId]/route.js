@@ -2,6 +2,7 @@ import { ObjectId } from "mongodb";
 
 import { getSession } from "@/lib/auth.js";
 import { db } from "@/lib/db.js";
+import { getHouseUser } from "@/lib/house-users.js";
 
 function notFoundResponse() {
   return new Response("Image not found.", { status: 404 });
@@ -20,18 +21,28 @@ export async function GET(request, { params }) {
     return notFoundResponse();
   }
 
-  const currentUser = await db.collection("user").findOne(
-    { _id: new ObjectId(session.user.id) },
+  const imageObjectId = new ObjectId(imageId);
+  const imageReference = await db.collection("chore_images").findOne(
+    { _id: imageObjectId },
     { projection: { householdId: 1 } },
   );
 
-  if (!currentUser?.householdId) {
+  if (!imageReference) {
+    return notFoundResponse();
+  }
+
+  const houseUser = await getHouseUser({
+    householdId: imageReference.householdId,
+    userId: session.user.id,
+  });
+
+  if (!houseUser) {
     return notFoundResponse();
   }
 
   const image = await db.collection("chore_images").findOne({
-    _id: new ObjectId(imageId),
-    householdId: currentUser.householdId,
+    _id: imageObjectId,
+    householdId: imageReference.householdId,
   });
 
   if (!image || typeof image.data?.value !== "function") {

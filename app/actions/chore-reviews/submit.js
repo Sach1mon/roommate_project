@@ -3,10 +3,11 @@
 import { Binary, ObjectId } from "mongodb";
 
 import {
+  readReviewMessage,
   redirectToPersonalChores,
   refreshChoreReviewPages,
 } from "@/app/actions/chore-reviews/shared.js";
-import { requireCurrentUser } from "@/lib/current-user.js";
+import { requireHouseholdMember } from "@/lib/current-user.js";
 import { db } from "@/lib/db.js";
 import { notifyHouseholdAdmins } from "@/lib/notifications.js";
 
@@ -44,39 +45,43 @@ function getImageType(bytes) {
 }
 
 export async function submitChoreCompletionAction(formData) {
-  const { session, user } = await requireCurrentUser();
+  const submittedHouseholdId = readReviewMessage(formData, "householdId");
+  const { houseUser, householdId, session, user } =
+    await requireHouseholdMember(submittedHouseholdId);
   const choreId = formData.get("choreId");
   const image = formData.get("image");
 
   if (
-    !user.householdId ||
-    user.participatesAsMember === false ||
+    houseUser.participatesAsMember === false ||
     typeof choreId !== "string" ||
     !ObjectId.isValid(choreId)
   ) {
-    redirectToPersonalChores("The chore could not be submitted.");
+    redirectToPersonalChores("The chore could not be submitted.", householdId);
   }
 
   if (!image || typeof image.arrayBuffer !== "function" || image.size === 0) {
-    redirectToPersonalChores("Choose a confirmation image.");
+    redirectToPersonalChores("Choose a confirmation image.", householdId);
   }
 
   if (image.size > MAXIMUM_IMAGE_SIZE) {
-    redirectToPersonalChores("The confirmation image must be 5 MB or smaller.");
+    redirectToPersonalChores(
+      "The confirmation image must be 5 MB or smaller.",
+      householdId,
+    );
   }
 
   const imageBytes = new Uint8Array(await image.arrayBuffer());
   const contentType = getImageType(imageBytes);
 
   if (!contentType || image.type !== contentType) {
-    redirectToPersonalChores("Upload a JPEG, PNG, or WebP image.");
+    redirectToPersonalChores("Upload a JPEG, PNG, or WebP image.", householdId);
   }
 
   const choreObjectId = new ObjectId(choreId);
   const chore = await db.collection("chores").findOne(
     {
       _id: choreObjectId,
-      householdId: user.householdId,
+      householdId,
       user: session.user.id,
       status: "pending",
       assignmentRotationId: { $exists: false },
@@ -87,6 +92,7 @@ export async function submitChoreCompletionAction(formData) {
   if (!chore) {
     redirectToPersonalChores(
       "Only a pending chore assigned to you can be submitted.",
+      householdId,
     );
   }
 
@@ -95,7 +101,7 @@ export async function submitChoreCompletionAction(formData) {
 
   await db.collection("chore_images").insertOne({
     _id: imageObjectId,
-    householdId: user.householdId,
+    householdId,
     choreId,
     userId: session.user.id,
     contentType,
@@ -107,7 +113,7 @@ export async function submitChoreCompletionAction(formData) {
   const result = await db.collection("chores").updateOne(
     {
       _id: choreObjectId,
-      householdId: user.householdId,
+      householdId,
       user: session.user.id,
       status: "pending",
       assignmentRotationId: { $exists: false },
@@ -130,11 +136,14 @@ export async function submitChoreCompletionAction(formData) {
 
   if (result.modifiedCount !== 1) {
     await db.collection("chore_images").deleteOne({ _id: imageObjectId });
-    redirectToPersonalChores("The chore changed before it could be submitted.");
+    redirectToPersonalChores(
+      "The chore changed before it could be submitted.",
+      householdId,
+    );
   }
 
   await notifyHouseholdAdmins({
-    householdId: user.householdId,
+    householdId,
     messageKey: "notifications.chorePending",
     messageParams: { description: chore.description, name: user.name },
     settingName: "pendingChoreCompletions",
@@ -142,5 +151,8 @@ export async function submitChoreCompletionAction(formData) {
   });
 
   refreshChoreReviewPages();
-  redirectToPersonalChores("Chore submitted for administrator review.");
+  redirectToPersonalChores(
+    "Chore submitted for administrator review.",
+    householdId,
+  );
 }

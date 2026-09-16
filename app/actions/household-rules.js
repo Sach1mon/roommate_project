@@ -8,26 +8,30 @@ import { db } from "@/lib/db.js";
 
 const maximumRulesLength = 2000;
 
-function redirectToHouseRules(result) {
-  redirect(`/dashboard?rules=${result}#house-rules`);
+function redirectToHouseRules(result, householdId) {
+  redirect(
+    `/dashboard?householdId=${householdId}&rules=${result}#house-rules`,
+  );
 }
 
 export async function updateHouseholdRulesAction(formData) {
-  const { household, householdObjectId } = await requireHouseholdAdmin();
+  const householdId = formData.get("householdId");
+  const { household, householdObjectId } =
+    await requireHouseholdAdmin(householdId);
   const submittedRules = formData.get("rules");
 
   if (typeof submittedRules !== "string") {
-    redirectToHouseRules("invalid");
+    redirectToHouseRules("invalid", householdId);
   }
 
   const rules = submittedRules.trim();
 
   if (rules.length > maximumRulesLength) {
-    redirectToHouseRules("too-long");
+    redirectToHouseRules("too-long", householdId);
   }
 
   if (rules === (household.rules || "")) {
-    redirectToHouseRules("unchanged");
+    redirectToHouseRules("unchanged", householdId);
   }
 
   const result = await db.collection("households").updateOne(
@@ -41,9 +45,9 @@ export async function updateHouseholdRulesAction(formData) {
   );
 
   if (result.modifiedCount !== 1) {
-    redirectToHouseRules("error");
+    redirectToHouseRules("error", householdId);
   }
 
   revalidatePath("/dashboard");
-  redirectToHouseRules("updated");
+  redirectToHouseRules("updated", householdId);
 }

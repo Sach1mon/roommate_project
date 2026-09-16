@@ -7,6 +7,7 @@ import { formatDate, getMemberName } from "@/lib/utils/display.js";
 
 export default function AdminReviews({
   feedbackMessage,
+  householdId,
   locale,
   members,
   pendingChores,
@@ -40,6 +41,7 @@ export default function AdminReviews({
               <details>
                 <summary>{translate(locale, "reviews.approveRate")}</summary>
                 <form action={approveChoreCompletionAction}>
+                  <input name="householdId" type="hidden" value={householdId} />
                   <input
                     name="choreId"
                     type="hidden"
@@ -77,6 +79,7 @@ export default function AdminReviews({
               <details>
                 <summary>{translate(locale, "reviews.declineCompletion")}</summary>
                 <form action={declineChoreCompletionAction}>
+                  <input name="householdId" type="hidden" value={householdId} />
                   <input
                     name="choreId"
                     type="hidden"
@@ -122,6 +125,7 @@ export default function AdminReviews({
               <details>
                 <summary>{translate(locale, "reviews.approveAdjust")}</summary>
                 <form action={approveRatingRequestAction}>
+                  <input name="householdId" type="hidden" value={householdId} />
                   <input
                     name="requestId"
                     type="hidden"
@@ -159,6 +163,7 @@ export default function AdminReviews({
               </details>
 
               <form action={declineRatingRequestAction}>
+                <input name="householdId" type="hidden" value={householdId} />
                 <input
                   name="requestId"
                   type="hidden"

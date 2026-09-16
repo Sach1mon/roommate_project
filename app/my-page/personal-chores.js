@@ -2,7 +2,12 @@ import { submitChoreCompletionAction } from "@/app/actions/chore-reviews/submit.
 import { translate } from "@/lib/i18n/translate.js";
 import { formatDate, getChoreStatusLabel } from "@/lib/utils/display.js";
 
-export default function PersonalChores({ chores, feedbackMessage, locale }) {
+export default function PersonalChores({
+  chores,
+  feedbackMessage,
+  householdId,
+  locale,
+}) {
   return (
     <section id="my-chores">
       <h2>{translate(locale, "personalChores.title")}</h2>
@@ -33,6 +38,11 @@ export default function PersonalChores({ chores, feedbackMessage, locale }) {
                   <details>
                     <summary>{translate(locale, "personalChores.markFinished")}</summary>
                     <form action={submitChoreCompletionAction}>
+                      <input
+                        name="householdId"
+                        type="hidden"
+                        value={householdId}
+                      />
                       <input
                         name="choreId"
                         type="hidden"

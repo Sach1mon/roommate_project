@@ -31,12 +31,16 @@ const resultMessages = {
 };
 
 export async function rotateChoreAssignmentsAction(formData) {
+  const submittedHouseholdId = readFormValue(formData, "householdId");
   const { household, householdId, householdObjectId } =
-    await requireHouseholdAdmin();
+    await requireHouseholdAdmin(submittedHouseholdId);
   const choreType = readFormValue(formData, "choreType");
 
   if (!isChoreType(choreType)) {
-    redirectToChoreManagement("Choose a valid chore schedule to rotate.");
+    redirectToChoreManagement(
+      "Choose a valid chore schedule to rotate.",
+      householdId,
+    );
   }
 
   const result = await rotateChoreAssignments({
@@ -47,5 +51,8 @@ export async function rotateChoreAssignmentsAction(formData) {
   });
 
   refreshChorePages();
-  redirectToChoreManagement(resultMessages[result.status](choreType));
+  redirectToChoreManagement(
+    resultMessages[result.status](choreType),
+    householdId,
+  );
 }

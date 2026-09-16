@@ -5,27 +5,31 @@ import { redirect } from "next/navigation";
 
 import { requireHouseholdAdmin } from "@/lib/current-user.js";
 import { db } from "@/lib/db.js";
+import { houseUsersCollectionName } from "@/lib/house-users.js";
 
-function redirectToParticipation(message) {
+function redirectToParticipation(message, householdId) {
   redirect(
-    `/my-page?participationMessage=${encodeURIComponent(message)}#household-participation`,
+    `/my-page?householdId=${householdId}&participationMessage=${encodeURIComponent(message)}#household-participation`,
   );
 }
 
 export async function updateAdminParticipationAction(formData) {
-  const { householdId, session, user, userObjectId } =
-    await requireHouseholdAdmin();
+  const householdId = formData.get("householdId");
+  const { houseUser, session } = await requireHouseholdAdmin(householdId);
   const submittedValue = formData.get("participatesAsMember");
 
   if (submittedValue !== "true" && submittedValue !== "false") {
-    redirectToParticipation("Choose a valid participation setting.");
+    redirectToParticipation("Choose a valid participation setting.", householdId);
   }
 
   const participatesAsMember = submittedValue === "true";
-  const currentlyParticipates = user.participatesAsMember !== false;
+  const currentlyParticipates = houseUser.participatesAsMember !== false;
 
   if (participatesAsMember === currentlyParticipates) {
-    redirectToParticipation("Your participation setting is already up to date.");
+    redirectToParticipation(
+      "Your participation setting is already up to date.",
+      householdId,
+    );
   }
 
   if (!participatesAsMember) {
@@ -53,12 +57,14 @@ export async function updateAdminParticipationAction(formData) {
     if (assignedChore) {
       redirectToParticipation(
         "Reassign or delete all of your chores before stopping participation.",
+        householdId,
       );
     }
 
     if (pendingRatingRequest) {
       redirectToParticipation(
         "Resolve rating requests involving you before stopping participation.",
+        householdId,
       );
     }
   }
@@ -68,15 +74,14 @@ export async function updateAdminParticipationAction(formData) {
     updatedAt: new Date(),
   };
 
-  if (participatesAsMember && typeof user.rating !== "number") {
+  if (participatesAsMember && typeof houseUser.rating !== "number") {
     updates.rating = 50;
   }
 
-  const result = await db.collection("user").updateOne(
+  const result = await db.collection(houseUsersCollectionName).updateOne(
     {
-      _id: userObjectId,
       householdId,
-      role: "admin",
+      userId: session.user.id,
     },
     {
       $set: updates,
@@ -86,6 +91,7 @@ export async function updateAdminParticipationAction(formData) {
   if (result.modifiedCount !== 1) {
     redirectToParticipation(
       "Your participation setting could not be changed. Try again.",
+      householdId,
     );
   }
 
@@ -95,5 +101,6 @@ export async function updateAdminParticipationAction(formData) {
     participatesAsMember
       ? "You now participate in household chores and ratings."
       : "You no longer participate in household chores or ratings.",
+    householdId,
   );
 }

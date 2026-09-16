@@ -10,6 +10,7 @@ export default function RatingRequests({
   activeCooldowns,
   currentUserId,
   feedbackMessage,
+  householdId,
   locale,
   members,
   requests,
@@ -50,6 +51,7 @@ export default function RatingRequests({
 
       {availableRatingTargets.length ? (
         <form action={createRatingRequestAction}>
+          <input name="householdId" type="hidden" value={householdId} />
           <p>
             <label htmlFor="rated-user">{translate(locale, "ratingRequests.roommate")}</label>
             <select defaultValue="" id="rated-user" name="ratedUserId" required>

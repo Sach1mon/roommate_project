@@ -3,7 +3,7 @@ import { db } from "@/lib/db.js";
 import { getLocale } from "@/lib/i18n/get-locale.js";
 import { getDisabledNotificationTypes } from "@/lib/utils/notification-settings.js";
 
-export default async function AppHeader({ currentPage, user }) {
+export default async function AppHeader({ currentPage, householdId = "", user }) {
   const locale = await getLocale();
   const disabledTypes = getDisabledNotificationTypes(
     user.notificationSettings,
@@ -29,6 +29,7 @@ export default async function AppHeader({ currentPage, user }) {
   return (
     <Header
       currentPage={currentPage}
+      householdId={householdId}
       notifications={notifications.map((notification) => ({
         id: notification._id.toHexString(),
         message: notification.message,

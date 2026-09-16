@@ -12,11 +12,12 @@ import { requireHouseholdAdmin } from "@/lib/current-user.js";
 import { db } from "@/lib/db.js";
 
 export async function deleteChoreAction(formData) {
-  const { householdId } = await requireHouseholdAdmin();
+  const submittedHouseholdId = readFormValue(formData, "householdId");
+  const { householdId } = await requireHouseholdAdmin(submittedHouseholdId);
   const choreId = readFormValue(formData, "choreId");
 
   if (!ObjectId.isValid(choreId)) {
-    redirectToChoreManagement("The chore could not be found.");
+    redirectToChoreManagement("The chore could not be found.", householdId);
   }
 
   const chore = await db.collection("chores").findOne({
@@ -25,18 +26,20 @@ export async function deleteChoreAction(formData) {
   });
 
   if (!chore) {
-    redirectToChoreManagement("The chore could not be found.");
+    redirectToChoreManagement("The chore could not be found.", householdId);
   }
 
   if (chore.status === "pending_review") {
     redirectToChoreManagement(
       "Resolve the pending chore review before deleting this chore.",
+      householdId,
     );
   }
 
   if (chore.assignmentRotationId) {
     redirectToChoreManagement(
       "Wait for the current chore rotation to finish before deleting this chore.",
+      householdId,
     );
   }
 
@@ -55,6 +58,7 @@ export async function deleteChoreAction(formData) {
     if (!completionWasPreserved) {
       redirectToChoreManagement(
         "Completed chore history could not be preserved, so the chore was not deleted.",
+        householdId,
       );
     }
   }
@@ -67,9 +71,12 @@ export async function deleteChoreAction(formData) {
   });
 
   if (result.deletedCount !== 1) {
-    redirectToChoreManagement("The chore changed before it could be deleted.");
+    redirectToChoreManagement(
+      "The chore changed before it could be deleted.",
+      householdId,
+    );
   }
 
   refreshChorePages();
-  redirectToChoreManagement("Chore deleted.");
+  redirectToChoreManagement("Chore deleted.", householdId);
 }
