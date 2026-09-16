@@ -1,10 +1,9 @@
-import { ObjectId } from "mongodb";
-import { redirect } from "next/navigation";
 import { connection } from "next/server";
 
 import AppHeader from "@/components/app-header.js";
-import { requireCurrentUser } from "@/lib/current-user.js";
+import { requireHouseholdMember } from "@/lib/current-user.js";
 import { db } from "@/lib/db.js";
+import { getHouseholdMembers } from "@/lib/house-users.js";
 import { translateFeedback } from "@/lib/i18n/feedback.js";
 import { getLocale } from "@/lib/i18n/get-locale.js";
 import { translate } from "@/lib/i18n/translate.js";
@@ -14,6 +13,7 @@ import { RATING_REQUEST_COOLDOWN_MILLISECONDS } from "@/lib/utils/rating-request
 import AdminChoreManagement from "./admin-chore-management.js";
 import AdminParticipation from "./admin-participation.js";
 import AdminReviews from "./admin-reviews.js";
+import CreateHousehold from "./create-household.js";
 import PersonalChores from "./personal-chores.js";
 import RatingRequests from "./rating-requests.js";
 import WeeklyActivityHistory from "./weekly-activity-history.js";
@@ -28,25 +28,14 @@ export async function generateMetadata() {
 export default async function MyPage({ searchParams }) {
   await connection();
 
-  const { session, user } = await requireCurrentUser();
-  const locale = await getLocale();
-
-  if (!user.householdId || !ObjectId.isValid(user.householdId)) {
-    redirect("/dashboard");
-  }
-
-  const household = await db.collection("households").findOne(
-    { _id: new ObjectId(user.householdId) },
-    { projection: { choreAssignmentsRotatedAt: 1 } },
-  );
-
-  if (!household) {
-    redirect("/dashboard");
-  }
-
-  const isAdmin = user.role === "admin";
-  const participatesAsMember = user.participatesAsMember !== false;
   const query = await searchParams;
+  const householdId =
+    typeof query?.householdId === "string" ? query.householdId : "";
+  const { houseUser, household, isHost, session, user } =
+    await requireHouseholdMember(householdId);
+  const locale = await getLocale();
+  const isAdmin = isHost;
+  const participatesAsMember = houseUser.participatesAsMember !== false;
   const completionFeedbackMessage = translateFeedback(
     locale,
     typeof query?.completionMessage === "string" ? query.completionMessage : "",
@@ -79,29 +68,20 @@ export default async function MyPage({ searchParams }) {
     submittedRatingRequests,
     activeRatingRequestCooldowns,
   ] = await Promise.all([
-      db
-        .collection("user")
-        .find(
-          { householdId: user.householdId },
-          {
-            projection: { name: 1, participatesAsMember: 1, role: 1 },
-          },
-        )
-        .sort({ name: 1 })
-        .toArray(),
+      getHouseholdMembers(household),
       db
         .collection("chores")
         .find(
           isAdmin
-            ? { householdId: user.householdId }
-            : { householdId: user.householdId, user: session.user.id },
+            ? { householdId }
+            : { householdId, user: session.user.id },
         )
         .sort(isAdmin ? { type: 1, deadline: 1 } : { deadline: 1 })
         .toArray(),
       isAdmin
         ? db
             .collection("rating_requests")
-            .find({ householdId: user.householdId, status: "pending" })
+            .find({ householdId, status: "pending" })
             .sort({ createdAt: 1 })
             .toArray()
         : [],
@@ -109,7 +89,7 @@ export default async function MyPage({ searchParams }) {
         ? db
             .collection("rating_requests")
             .find({
-              householdId: user.householdId,
+              householdId,
               reviewerUserId: session.user.id,
             })
             .sort({ createdAt: -1 })
@@ -121,7 +101,7 @@ export default async function MyPage({ searchParams }) {
             .collection("rating_requests")
             .find(
               {
-                householdId: user.householdId,
+                householdId,
                 reviewerUserId: session.user.id,
                 $expr: {
                   $gt: [
@@ -141,12 +121,19 @@ export default async function MyPage({ searchParams }) {
             .toArray()
         : [],
     ]);
-  const activityMembers = isAdmin ? members : [user];
+  const currentMember = members.find(
+    (member) => member._id.toHexString() === session.user.id,
+  );
+  const activityMembers = isAdmin
+    ? members
+    : currentMember
+      ? [currentMember]
+      : [];
   const activityGroups = await Promise.all(
     activityMembers.map(async (member) => ({
       member,
       activities: await getRecentWeeklyMemberActivities({
-        householdId: user.householdId,
+        householdId,
         userId: member._id.toHexString(),
       }),
     })),
@@ -154,7 +141,7 @@ export default async function MyPage({ searchParams }) {
 
   return (
     <>
-      <AppHeader currentPage="my-page" user={user} />
+      <AppHeader currentPage="my-page" householdId={householdId} user={user} />
 
       <main className={styles.myPage} data-my-page>
         <h1>{translate(locale, isAdmin ? "myPage.adminPage" : "myPage.title")}</h1>
@@ -178,12 +165,14 @@ export default async function MyPage({ searchParams }) {
           <dt>{translate(locale, "common.rating")}</dt>
           <dd>
             {participatesAsMember
-              ? typeof user.rating === "number"
-                ? user.rating
+              ? typeof houseUser.rating === "number"
+                ? houseUser.rating
                 : 50
               : translate(locale, "myPage.notParticipating")}
           </dd>
         </dl>
+
+        {isAdmin ? <CreateHousehold locale={locale} /> : null}
 
         <WeeklyActivityHistory
           activityGroups={activityGroups}
@@ -196,6 +185,7 @@ export default async function MyPage({ searchParams }) {
           <>
             <AdminParticipation
               feedbackMessage={participationFeedbackMessage}
+              householdId={householdId}
               locale={locale}
               participatesAsMember={participatesAsMember}
             />
@@ -206,12 +196,14 @@ export default async function MyPage({ searchParams }) {
                     (chore) => chore.user === session.user.id,
                   )}
                   feedbackMessage={completionFeedbackMessage}
+                  householdId={householdId}
                   locale={locale}
                 />
                 <RatingRequests
                   activeCooldowns={activeRatingRequestCooldowns}
                   currentUserId={session.user.id}
                   feedbackMessage={ratingRequestFeedbackMessage}
+                  householdId={householdId}
                   locale={locale}
                   members={members}
                   requests={submittedRatingRequests}
@@ -222,11 +214,13 @@ export default async function MyPage({ searchParams }) {
               chores={chores}
               feedbackMessage={choreFeedbackMessage}
               household={household}
+              householdId={householdId}
               locale={locale}
               members={members}
             />
             <AdminReviews
               feedbackMessage={reviewFeedbackMessage}
+              householdId={householdId}
               locale={locale}
               members={members}
               pendingChores={chores.filter(
@@ -240,12 +234,14 @@ export default async function MyPage({ searchParams }) {
             <PersonalChores
               chores={chores}
               feedbackMessage={completionFeedbackMessage}
+              householdId={householdId}
               locale={locale}
             />
             <RatingRequests
               activeCooldowns={activeRatingRequestCooldowns}
               currentUserId={session.user.id}
               feedbackMessage={ratingRequestFeedbackMessage}
+              householdId={householdId}
               locale={locale}
               members={members}
               requests={submittedRatingRequests}

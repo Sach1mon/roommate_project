@@ -10,26 +10,33 @@ import {
 } from "@/app/actions/chore-reviews/shared.js";
 import { requireHouseholdAdmin } from "@/lib/current-user.js";
 import { db } from "@/lib/db.js";
+import { getHouseUserProfile } from "@/lib/house-users.js";
 import { notifyUser } from "@/lib/notifications.js";
 import { applyRatingToUser } from "@/lib/user-ratings.js";
 
 export async function approveRatingRequestAction(formData) {
-  const { householdId, session } = await requireHouseholdAdmin();
+  const submittedHouseholdId = readReviewMessage(formData, "householdId");
+  const { householdId, session } =
+    await requireHouseholdAdmin(submittedHouseholdId);
   const requestId = formData.get("requestId");
   let rating = readReviewRating(formData);
   let message = readReviewMessage(formData);
 
   if (typeof requestId !== "string" || !ObjectId.isValid(requestId)) {
-    redirectToAdminReviews("The rating request could not be found.");
+    redirectToAdminReviews("The rating request could not be found.", householdId);
   }
 
   if (!rating) {
-    redirectToAdminReviews("Choose a whole-number rating from 1 to 10.");
+    redirectToAdminReviews(
+      "Choose a whole-number rating from 1 to 10.",
+      householdId,
+    );
   }
 
   if (!message || message.length > 500) {
     redirectToAdminReviews(
       "Enter a review message of no more than 500 characters.",
+      householdId,
     );
   }
 
@@ -41,38 +48,39 @@ export async function approveRatingRequestAction(formData) {
   });
 
   if (!ratingRequest) {
-    redirectToAdminReviews("This rating request is no longer pending.");
+    redirectToAdminReviews(
+      "This rating request is no longer pending.",
+      householdId,
+    );
   }
 
   if (
     !ObjectId.isValid(ratingRequest.ratedUser) ||
     !ObjectId.isValid(ratingRequest.reviewerUserId)
   ) {
-    redirectToAdminReviews("The rating request contains invalid members.");
+    redirectToAdminReviews(
+      "The rating request contains invalid members.",
+      householdId,
+    );
   }
 
   const [ratedUser, reviewer] = await Promise.all([
-    db.collection("user").findOne(
-      {
-        _id: new ObjectId(ratingRequest.ratedUser),
-        householdId,
-        participatesAsMember: { $ne: false },
-      },
-      { projection: { notificationSettings: 1, rating: 1 } },
-    ),
-    db.collection("user").findOne(
-      {
-        _id: new ObjectId(ratingRequest.reviewerUserId),
-        householdId,
-        participatesAsMember: { $ne: false },
-      },
-      { projection: { notificationSettings: 1 } },
-    ),
+    getHouseUserProfile({
+      householdId,
+      participatingOnly: true,
+      userId: ratingRequest.ratedUser,
+    }),
+    getHouseUserProfile({
+      householdId,
+      participatingOnly: true,
+      userId: ratingRequest.reviewerUserId,
+    }),
   ]);
 
   if (!ratedUser || !reviewer) {
     redirectToAdminReviews(
       "Both members must participate in household ratings.",
+      householdId,
     );
   }
 
@@ -103,6 +111,7 @@ export async function approveRatingRequestAction(formData) {
     if (claim.modifiedCount !== 1) {
       redirectToAdminReviews(
         "Another administrator started reviewing this request. Reload and try again.",
+        householdId,
       );
     }
   }
@@ -121,7 +130,10 @@ export async function approveRatingRequestAction(formData) {
   }
 
   if (updatedRating === null || updatedRating === undefined) {
-    redirectToAdminReviews("The member rating could not be updated. Try again.");
+    redirectToAdminReviews(
+      "The member rating could not be updated. Try again.",
+      householdId,
+    );
   }
 
   const reviewedAt = new Date();
@@ -146,6 +158,7 @@ export async function approveRatingRequestAction(formData) {
   if (completion.modifiedCount !== 1) {
     redirectToAdminReviews(
       "The rating was applied, but the request could not be finalized. Reload and try again.",
+      householdId,
     );
   }
 
@@ -166,5 +179,8 @@ export async function approveRatingRequestAction(formData) {
   ]);
 
   refreshChoreReviewPages();
-  redirectToAdminReviews("Rating request approved and rating updated.");
+  redirectToAdminReviews(
+    "Rating request approved and rating updated.",
+    householdId,
+  );
 }

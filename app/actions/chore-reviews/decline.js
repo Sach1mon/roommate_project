@@ -9,20 +9,27 @@ import {
 } from "@/app/actions/chore-reviews/shared.js";
 import { requireHouseholdAdmin } from "@/lib/current-user.js";
 import { db } from "@/lib/db.js";
+import { getHouseUserProfile } from "@/lib/house-users.js";
 import { notifyUser } from "@/lib/notifications.js";
 
 export async function declineChoreCompletionAction(formData) {
-  const { householdId, session } = await requireHouseholdAdmin();
+  const submittedHouseholdId = readReviewMessage(formData, "householdId");
+  const { householdId, session } =
+    await requireHouseholdAdmin(submittedHouseholdId);
   const choreId = formData.get("choreId");
   const reason = readReviewMessage(formData, "reason");
 
   if (typeof choreId !== "string" || !ObjectId.isValid(choreId)) {
-    redirectToAdminReviews("The chore completion could not be found.");
+    redirectToAdminReviews(
+      "The chore completion could not be found.",
+      householdId,
+    );
   }
 
   if (!reason || reason.length > 500) {
     redirectToAdminReviews(
       "Enter a decline reason of no more than 500 characters.",
+      householdId,
     );
   }
 
@@ -34,14 +41,14 @@ export async function declineChoreCompletionAction(formData) {
   });
 
   if (!chore) {
-    redirectToAdminReviews("This chore completion is no longer pending.");
+    redirectToAdminReviews(
+      "This chore completion is no longer pending.",
+      householdId,
+    );
   }
 
   const reviewedUser = ObjectId.isValid(chore.user)
-    ? await db.collection("user").findOne(
-        { _id: new ObjectId(chore.user), householdId },
-        { projection: { notificationSettings: 1 } },
-      )
+    ? await getHouseUserProfile({ householdId, userId: chore.user })
     : null;
   const reviewedAt = new Date();
   const result = await db.collection("chores").updateOne(
@@ -66,6 +73,7 @@ export async function declineChoreCompletionAction(formData) {
   if (result.modifiedCount !== 1) {
     redirectToAdminReviews(
       "This chore completion was already reviewed or is being approved.",
+      householdId,
     );
   }
 
@@ -94,5 +102,8 @@ export async function declineChoreCompletionAction(formData) {
   });
 
   refreshChoreReviewPages();
-  redirectToAdminReviews("Chore completion declined and returned to the member.");
+  redirectToAdminReviews(
+    "Chore completion declined and returned to the member.",
+    householdId,
+  );
 }

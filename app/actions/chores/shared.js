@@ -13,9 +13,9 @@ export function readFormValue(formData, fieldName) {
   return typeof value === "string" ? value.trim() : "";
 }
 
-export function redirectToChoreManagement(message) {
+export function redirectToChoreManagement(message, householdId) {
   redirect(
-    `/my-page?choreMessage=${encodeURIComponent(message)}#chore-management`,
+    `/my-page?householdId=${householdId}&choreMessage=${encodeURIComponent(message)}#chore-management`,
   );
 }
 

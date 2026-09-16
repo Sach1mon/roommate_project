@@ -7,6 +7,7 @@ import {
 } from "@/app/actions/settings.js";
 import AppHeader from "@/components/app-header.js";
 import { requireCurrentUser } from "@/lib/current-user.js";
+import { getUserHouseholdCapabilities } from "@/lib/house-users.js";
 import { getLocale } from "@/lib/i18n/get-locale.js";
 import { translate } from "@/lib/i18n/translate.js";
 import {
@@ -40,6 +41,8 @@ export default async function SettingsPage({ searchParams }) {
   const locale = await getLocale();
 
   const query = await searchParams;
+  const householdId =
+    typeof query?.householdId === "string" ? query.householdId : "";
   const accountMessage =
     typeof query?.account === "string" && accountMessageCodes.has(query.account)
       ? translate(locale, `settings.${query.account}`)
@@ -47,11 +50,18 @@ export default async function SettingsPage({ searchParams }) {
   const notificationSettings = getNotificationSettings(
     user.notificationSettings,
   );
-  const settingGroups = getVisibleNotificationSettingGroups(user);
+  const capabilities = await getUserHouseholdCapabilities(
+    user._id.toHexString(),
+  );
+  const settingGroups = getVisibleNotificationSettingGroups(capabilities);
 
   return (
     <>
-      <AppHeader currentPage="settings" user={user} />
+      <AppHeader
+        currentPage="settings"
+        householdId={householdId}
+        user={user}
+      />
 
       <main className={styles.settingsPage} data-settings-page>
         <h1>{translate(locale, "settings.title")}</h1>
@@ -63,6 +73,7 @@ export default async function SettingsPage({ searchParams }) {
           <article>
             <h3>{translate(locale, "settings.emailAddress")}</h3>
             <form action={updateEmailAction}>
+              <input name="householdId" type="hidden" value={householdId} />
               <p>
                 <label htmlFor="email">{translate(locale, "settings.emailAddress")}</label>
                 <input
@@ -89,6 +100,7 @@ export default async function SettingsPage({ searchParams }) {
           <article>
             <h3>{translate(locale, "common.password")}</h3>
             <form action={updatePasswordAction}>
+              <input name="householdId" type="hidden" value={householdId} />
               <p>
                 <label htmlFor="current-password">{translate(locale, "settings.currentPassword")}</label>
                 <input
@@ -134,6 +146,7 @@ export default async function SettingsPage({ searchParams }) {
           <p>{translate(locale, "settings.notificationsHelp")}</p>
 
           <form action={updateNotificationSettingsAction}>
+            <input name="householdId" type="hidden" value={householdId} />
             {settingGroups.user.length ? (
               <fieldset>
                 <legend>{translate(locale, "settings.yourActivity")}</legend>

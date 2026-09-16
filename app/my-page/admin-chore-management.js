@@ -18,6 +18,7 @@ export default function AdminChoreManagement({
   chores,
   feedbackMessage,
   household,
+  householdId,
   locale,
   members,
 }) {
@@ -42,6 +43,7 @@ export default function AdminChoreManagement({
       <h3>{translate(locale, "chores.add")}</h3>
       {participatingMembers.length ? (
         <form action={createChoreAction}>
+          <input name="householdId" type="hidden" value={householdId} />
           <label htmlFor="chore-description">{translate(locale, "chores.description")}</label>
           <input
             id="chore-description"
@@ -100,6 +102,7 @@ export default function AdminChoreManagement({
       </dl>
 
       <form action={rotateChoreAssignmentsAction}>
+        <input name="householdId" type="hidden" value={householdId} />
         <button
           disabled={notEnoughParticipants || weeklyReviewPending}
           name="choreType"
@@ -152,6 +155,11 @@ export default function AdminChoreManagement({
                   <summary>{translate(locale, "chores.delete")}</summary>
                   <p>{translate(locale, "chores.deleteWarning")}</p>
                   <form action={deleteChoreAction}>
+                    <input
+                      name="householdId"
+                      type="hidden"
+                      value={householdId}
+                    />
                     <input
                       name="choreId"
                       type="hidden"

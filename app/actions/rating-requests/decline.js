@@ -3,19 +3,23 @@
 import { ObjectId } from "mongodb";
 
 import {
+  readReviewMessage,
   redirectToAdminReviews,
   refreshChoreReviewPages,
 } from "@/app/actions/chore-reviews/shared.js";
 import { requireHouseholdAdmin } from "@/lib/current-user.js";
 import { db } from "@/lib/db.js";
+import { getHouseUserProfile } from "@/lib/house-users.js";
 import { notifyUser } from "@/lib/notifications.js";
 
 export async function declineRatingRequestAction(formData) {
-  const { householdId, session } = await requireHouseholdAdmin();
+  const submittedHouseholdId = readReviewMessage(formData, "householdId");
+  const { householdId, session } =
+    await requireHouseholdAdmin(submittedHouseholdId);
   const requestId = formData.get("requestId");
 
   if (typeof requestId !== "string" || !ObjectId.isValid(requestId)) {
-    redirectToAdminReviews("The rating request could not be found.");
+    redirectToAdminReviews("The rating request could not be found.", householdId);
   }
 
   const requestObjectId = new ObjectId(requestId);
@@ -26,17 +30,17 @@ export async function declineRatingRequestAction(formData) {
   });
 
   if (!ratingRequest) {
-    redirectToAdminReviews("This rating request is no longer pending.");
+    redirectToAdminReviews(
+      "This rating request is no longer pending.",
+      householdId,
+    );
   }
 
   const reviewer = ObjectId.isValid(ratingRequest.reviewerUserId)
-    ? await db.collection("user").findOne(
-        {
-          _id: new ObjectId(ratingRequest.reviewerUserId),
-          householdId,
-        },
-        { projection: { notificationSettings: 1 } },
-      )
+    ? await getHouseUserProfile({
+        householdId,
+        userId: ratingRequest.reviewerUserId,
+      })
     : null;
   const result = await db.collection("rating_requests").updateOne(
     {
@@ -57,6 +61,7 @@ export async function declineRatingRequestAction(formData) {
   if (result.modifiedCount !== 1) {
     redirectToAdminReviews(
       "This rating request was already reviewed or is being approved.",
+      householdId,
     );
   }
 
@@ -68,5 +73,5 @@ export async function declineRatingRequestAction(formData) {
   });
 
   refreshChoreReviewPages();
-  redirectToAdminReviews("Rating request declined.");
+  redirectToAdminReviews("Rating request declined.", householdId);
 }

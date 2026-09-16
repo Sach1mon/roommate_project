@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { redirect } from "next/navigation";
 import { connection } from "next/server";
 
 import {
@@ -7,7 +6,7 @@ import {
   createPostAction,
 } from "@/app/actions/notice-board.js";
 import AppHeader from "@/components/app-header.js";
-import { requireCurrentUser } from "@/lib/current-user.js";
+import { requireHouseholdMember } from "@/lib/current-user.js";
 import { getNoticeBoardPage } from "@/lib/notice-board.js";
 import { getLocale } from "@/lib/i18n/get-locale.js";
 import { translate } from "@/lib/i18n/translate.js";
@@ -40,14 +39,11 @@ function readPageNumber(value) {
 export default async function NoticeBoardPage({ searchParams }) {
   await connection();
 
-  const { user } = await requireCurrentUser();
-  const locale = await getLocale();
-
-  if (!user.householdId) {
-    redirect("/dashboard");
-  }
-
   const query = await searchParams;
+  const householdId =
+    typeof query?.householdId === "string" ? query.householdId : "";
+  const { user } = await requireHouseholdMember(householdId);
+  const locale = await getLocale();
   const postPage = readPageNumber(query?.page);
   const commentPage = readPageNumber(query?.commentsPage);
   const requestedPostId =
@@ -63,14 +59,10 @@ export default async function NoticeBoardPage({ searchParams }) {
     selectedPost,
   } = await getNoticeBoardPage({
     commentPage,
-    householdId: user.householdId,
+    householdId,
     postPage,
     requestedPostId,
   });
-
-  if (!household) {
-    redirect("/dashboard");
-  }
 
   const noticeMessage =
     typeof query?.notice === "string" && noticeMessageCodes.has(query.notice)
@@ -83,7 +75,11 @@ export default async function NoticeBoardPage({ searchParams }) {
 
   return (
     <>
-      <AppHeader currentPage="notice-board" user={user} />
+      <AppHeader
+        currentPage="notice-board"
+        householdId={householdId}
+        user={user}
+      />
 
       <main className={styles.noticeBoardPage} data-notice-board>
         <h1>{translate(locale, "notice.title")}</h1>
@@ -94,6 +90,7 @@ export default async function NoticeBoardPage({ searchParams }) {
         <section aria-labelledby="create-post-heading" id="create-post">
           <h2 id="create-post-heading">{translate(locale, "notice.create")}</h2>
           <form action={createPostAction}>
+            <input name="householdId" type="hidden" value={householdId} />
             <p>
               <label htmlFor="post-title">{translate(locale, "notice.postTitle")}</label>
               <input
@@ -145,7 +142,7 @@ export default async function NoticeBoardPage({ searchParams }) {
                           aria-current={
                             selectedPost._id.equals(post._id) ? "page" : undefined
                           }
-                          href={`/notice-board?post=${postId}&page=${postPage}`}
+                          href={`/notice-board?householdId=${householdId}&post=${postId}&page=${postPage}`}
                         >
                           {post.title}
                         </Link>{" "}
@@ -164,13 +161,13 @@ export default async function NoticeBoardPage({ searchParams }) {
               {postPage > 1 || hasNextPostPage ? (
                 <nav aria-label={translate(locale, "notice.pageNavigation")}>
                   {postPage > 1 ? (
-                    <Link href={`/notice-board?page=${postPage - 1}`}>
+                    <Link href={`/notice-board?householdId=${householdId}&page=${postPage - 1}`}>
                       {translate(locale, "notice.previousPosts")}
                     </Link>
                   ) : null}
                   {postPage > 1 && hasNextPostPage ? " | " : null}
                   {hasNextPostPage ? (
-                    <Link href={`/notice-board?page=${postPage + 1}`}>
+                    <Link href={`/notice-board?householdId=${householdId}&page=${postPage + 1}`}>
                       {translate(locale, "notice.nextPosts")}
                     </Link>
                   ) : null}
@@ -226,7 +223,7 @@ export default async function NoticeBoardPage({ searchParams }) {
                 <nav aria-label={translate(locale, "notice.commentNavigation")}>
                   {commentPage > 1 ? (
                     <Link
-                      href={`/notice-board?post=${selectedPost._id.toHexString()}&page=${postPage}&commentsPage=${commentPage - 1}#comments`}
+                      href={`/notice-board?householdId=${householdId}&post=${selectedPost._id.toHexString()}&page=${postPage}&commentsPage=${commentPage - 1}#comments`}
                     >
                       {translate(locale, "notice.previousComments")}
                     </Link>
@@ -234,7 +231,7 @@ export default async function NoticeBoardPage({ searchParams }) {
                   {commentPage > 1 && hasNextCommentPage ? " | " : null}
                   {hasNextCommentPage ? (
                     <Link
-                      href={`/notice-board?post=${selectedPost._id.toHexString()}&page=${postPage}&commentsPage=${commentPage + 1}#comments`}
+                      href={`/notice-board?householdId=${householdId}&post=${selectedPost._id.toHexString()}&page=${postPage}&commentsPage=${commentPage + 1}#comments`}
                     >
                       {translate(locale, "notice.nextComments")}
                     </Link>
@@ -245,6 +242,7 @@ export default async function NoticeBoardPage({ searchParams }) {
               <section aria-labelledby="add-comment-heading" id="add-comment">
                 <h3 id="add-comment-heading">{translate(locale, "notice.addComment")}</h3>
                 <form action={addCommentAction}>
+                  <input name="householdId" type="hidden" value={householdId} />
                   <input
                     name="postId"
                     type="hidden"
@@ -271,7 +269,7 @@ export default async function NoticeBoardPage({ searchParams }) {
         ) : postPage > 1 ? (
           <p>
             {translate(locale, "notice.noPostsPage")}{" "}
-            <Link href={`/notice-board?page=${postPage - 1}`}>
+            <Link href={`/notice-board?householdId=${householdId}&page=${postPage - 1}`}>
               {translate(locale, "notice.previousPage")}
             </Link>
             .

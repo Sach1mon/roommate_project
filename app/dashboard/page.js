@@ -1,11 +1,17 @@
-import { ObjectId } from "mongodb";
 import Link from "next/link";
 import { connection } from "next/server";
 
 import { updateHouseholdRulesAction } from "@/app/actions/household-rules.js";
 import AppHeader from "@/components/app-header.js";
-import { requireCurrentUser } from "@/lib/current-user.js";
+import {
+  requireCurrentUser,
+  requireHouseholdMember,
+} from "@/lib/current-user.js";
 import { db } from "@/lib/db.js";
+import {
+  getHouseholdMembers,
+  getUserHouseholds,
+} from "@/lib/house-users.js";
 import { getLocale } from "@/lib/i18n/get-locale.js";
 import { translate } from "@/lib/i18n/translate.js";
 import {
@@ -64,12 +70,51 @@ function ChoreList({ chores, emptyMessage, locale, members }) {
   );
 }
 
+function HouseholdSelection({ households, locale, userId }) {
+  return (
+    <section aria-labelledby="household-selection-heading">
+      <h2 id="household-selection-heading">
+        {translate(locale, "household.select")}
+      </h2>
+      <p>{translate(locale, "household.selectHelp")}</p>
+      <ul>
+        {households.map((household) => {
+          const householdId = household._id.toHexString();
+
+          return (
+            <li key={householdId}>
+              <Link href={`/dashboard?householdId=${householdId}`}>
+                <strong>{household.name}</strong>
+              </Link>{" "}
+              <small>
+                {translate(
+                  locale,
+                  household.userId === userId ? "common.admin" : "common.member",
+                )}
+              </small>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}
+
 export default async function DashboardPage({ searchParams }) {
   await connection();
 
-  const { session, user } = await requireCurrentUser();
-  const locale = await getLocale();
   const query = await searchParams;
+  const selectedHouseholdId =
+    typeof query?.householdId === "string" ? query.householdId : "";
+  const currentUser = selectedHouseholdId
+    ? await requireHouseholdMember(selectedHouseholdId)
+    : await requireCurrentUser();
+  const { session, user } = currentUser;
+  const userId = currentUser.userObjectId.toHexString();
+  const household = currentUser.household || null;
+  const isHost = currentUser.isHost || false;
+  const householdId = household ? selectedHouseholdId : "";
+  const locale = await getLocale();
   const houseRulesResult =
     typeof query?.rules === "string" ? query.rules : "";
   const houseRulesMessage = houseRulesResultCodes.has(houseRulesResult)
@@ -78,40 +123,20 @@ export default async function DashboardPage({ searchParams }) {
   const houseRulesUpdateFailed = ["error", "invalid", "too-long"].includes(
     houseRulesResult,
   );
-  const hasValidHouseholdId =
-    user.householdId && ObjectId.isValid(user.householdId);
-  const household = hasValidHouseholdId
-    ? await db.collection("households").findOne({
-        _id: new ObjectId(user.householdId),
-      })
-    : null;
+  const households = household ? [] : await getUserHouseholds(userId);
   const [members, chores, recentPosts] = household
     ? await Promise.all([
-        db
-          .collection("user")
-          .find(
-            { householdId: user.householdId },
-            {
-              projection: {
-                name: 1,
-                participatesAsMember: 1,
-                rating: 1,
-                role: 1,
-              },
-            },
-          )
-          .sort({ role: 1, name: 1 })
-          .toArray(),
+        getHouseholdMembers(household),
         db
           .collection("chores")
-          .find({ householdId: user.householdId })
+          .find({ householdId })
           .sort({ deadline: 1 })
           .toArray(),
         db
           .collection("posts")
           // Teacher: 최근 글 5개를 먼저 고른 뒤 댓글을 $lookup으로 연결하고 $size로 개수를 셉니다. 글 2개·댓글 3개 예제로 중간 문서를 적고, AI에게 find와 댓글 count 조회로 푼 대안의 조회 횟수를 비교하게 해 보기.
           .aggregate([
-            { $match: { householdId: user.householdId } },
+            { $match: { householdId } },
             { $sort: { createdAt: -1 } },
             { $limit: 5 },
             { $set: { postIdForComments: { $toString: "$_id" } } },
@@ -144,7 +169,11 @@ export default async function DashboardPage({ searchParams }) {
 
   return (
     <>
-      <AppHeader currentPage="dashboard" user={user} />
+      <AppHeader
+        currentPage="dashboard"
+        householdId={householdId}
+        user={user}
+      />
 
       <main className={styles.dashboardMain} data-dashboard>
         <section className={styles.dashboardIntro}>
@@ -156,18 +185,26 @@ export default async function DashboardPage({ searchParams }) {
             <div className={styles.householdOverview}>
               <span>{household.name}</span>
               <span>{`${translate(locale, "dashboard.participatingMembers")}: ${participatingMemberCount}`}</span>
+              <span>
+                <Link href="/dashboard">
+                  {translate(locale, "household.change")}
+                </Link>
+              </span>
             </div>
           ) : null}
         </section>
 
-        {!user.householdId ? (
+        {!household && !households.length ? (
           <section className={`${styles.dashboardCard} ${styles.setupCard}`}>
             <HouseholdSetup locale={locale} />
           </section>
         ) : !household ? (
-          <section className={styles.dashboardCard}>
-            <h2>{translate(locale, "dashboard.yourHousehold")}</h2>
-            <p className={styles.emptyState}>{translate(locale, "dashboard.householdMissing")}</p>
+          <section className={`${styles.dashboardCard} ${styles.setupCard}`}>
+            <HouseholdSelection
+              households={households}
+              locale={locale}
+              userId={userId}
+            />
           </section>
         ) : (
           <div className={styles.dashboardGrid}>
@@ -183,7 +220,7 @@ export default async function DashboardPage({ searchParams }) {
                 <dd>{household._id.toHexString()}</dd>
 
                 <dt>{translate(locale, "dashboard.yourRole")}</dt>
-                <dd>{translate(locale, user.role === "admin" ? "common.admin" : "common.member")}</dd>
+                <dd>{translate(locale, isHost ? "common.admin" : "common.member")}</dd>
 
                 <dt>{translate(locale, "dashboard.participatingMembers")}</dt>
                 <dd>{participatingMemberCount}</dd>
@@ -196,10 +233,11 @@ export default async function DashboardPage({ searchParams }) {
                 <p aria-live="polite">{houseRulesMessage}</p>
               ) : null}
 
-              {user.role === "admin" ? (
+              {isHost ? (
                 <details open={houseRulesUpdateFailed}>
                   <summary>{translate(locale, "dashboard.editRules")}</summary>
                   <form action={updateHouseholdRulesAction}>
+                    <input name="householdId" type="hidden" value={householdId} />
                     <p>
                       <label htmlFor="household-rules">{translate(locale, "dashboard.houseRules")}</label>
                       <textarea
@@ -293,7 +331,7 @@ export default async function DashboardPage({ searchParams }) {
                     <li className={styles.postItem} key={post._id.toHexString()}>
                       <strong>
                         <Link
-                          href={`/notice-board?post=${post._id.toHexString()}`}
+                          href={`/notice-board?householdId=${householdId}&post=${post._id.toHexString()}`}
                         >
                           {post.title}
                         </Link>
@@ -321,7 +359,9 @@ export default async function DashboardPage({ searchParams }) {
               )}
 
               <p className={styles.noticeLink}>
-                <Link href="/notice-board">{translate(locale, "dashboard.viewNoticeBoard")}</Link>
+                <Link href={`/notice-board?householdId=${householdId}`}>
+                  {translate(locale, "dashboard.viewNoticeBoard")}
+                </Link>
               </p>
             </section>
           </div>

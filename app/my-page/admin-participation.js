@@ -3,6 +3,7 @@ import { translate } from "@/lib/i18n/translate.js";
 
 export default function AdminParticipation({
   feedbackMessage,
+  householdId,
   locale,
   participatesAsMember,
 }) {
@@ -14,6 +15,7 @@ export default function AdminParticipation({
       {feedbackMessage ? <p role="status">{feedbackMessage}</p> : null}
 
       <form action={updateAdminParticipationAction}>
+        <input name="householdId" type="hidden" value={householdId} />
         <input
           name="participatesAsMember"
           type="hidden"
