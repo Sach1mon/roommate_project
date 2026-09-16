@@ -70,12 +70,13 @@ function ChoreList({ chores, emptyMessage, locale, members }) {
   );
 }
 
-function HouseholdSelection({ households, locale, userId }) {
+function HouseholdSelection({ headingId, headingKey, households, locale }) {
   return (
-    <section aria-labelledby="household-selection-heading">
-      <h2 id="household-selection-heading">
-        {translate(locale, "household.select")}
-      </h2>
+    <section
+      aria-labelledby={headingId}
+      className={`${styles.dashboardCard} ${styles.setupCard}`}
+    >
+      <h2 id={headingId}>{translate(locale, headingKey)}</h2>
       <p>{translate(locale, "household.selectHelp")}</p>
       <ul>
         {households.map((household) => {
@@ -85,13 +86,7 @@ function HouseholdSelection({ households, locale, userId }) {
             <li key={householdId}>
               <Link href={`/dashboard?householdId=${householdId}`}>
                 <strong>{household.name}</strong>
-              </Link>{" "}
-              <small>
-                {translate(
-                  locale,
-                  household.userId === userId ? "common.admin" : "common.member",
-                )}
-              </small>
+              </Link>
             </li>
           );
         })}
@@ -124,6 +119,14 @@ export default async function DashboardPage({ searchParams }) {
     houseRulesResult,
   );
   const households = household ? [] : await getUserHouseholds(userId);
+  const managedHouseholds = households.filter(
+    (availableHousehold) => availableHousehold.userId === userId,
+  );
+  const participatingHouseholds = households.filter(
+    (availableHousehold) => availableHousehold.userId !== userId,
+  );
+  const hasManagedHouseholds = managedHouseholds.length > 0;
+  const hasParticipatingHouseholds = participatingHouseholds.length > 0;
   const [members, chores, recentPosts] = household
     ? await Promise.all([
         getHouseholdMembers(household),
@@ -198,14 +201,40 @@ export default async function DashboardPage({ searchParams }) {
           <section className={`${styles.dashboardCard} ${styles.setupCard}`}>
             <HouseholdSetup locale={locale} />
           </section>
-        ) : !household ? (
-          <section className={`${styles.dashboardCard} ${styles.setupCard}`}>
+        ) : !household &&
+          hasManagedHouseholds &&
+          hasParticipatingHouseholds ? (
+          <div className={styles.dashboardGrid}>
             <HouseholdSelection
-              households={households}
+              headingId="managed-household-selection-heading"
+              headingKey="household.select"
+              households={managedHouseholds}
               locale={locale}
-              userId={userId}
             />
-          </section>
+            <HouseholdSelection
+              headingId="participating-household-selection-heading"
+              headingKey="household.joinSelect"
+              households={participatingHouseholds}
+              locale={locale}
+            />
+          </div>
+        ) : !household ? (
+          <HouseholdSelection
+            headingId={
+              hasManagedHouseholds
+                ? "managed-household-selection-heading"
+                : "participating-household-selection-heading"
+            }
+            headingKey={
+              hasManagedHouseholds
+                ? "household.select"
+                : "household.joinSelect"
+            }
+            households={
+              hasManagedHouseholds ? managedHouseholds : participatingHouseholds
+            }
+            locale={locale}
+          />
         ) : (
           <div className={styles.dashboardGrid}>
             <section className={`${styles.dashboardCard} ${styles.rulesCard}`}>
