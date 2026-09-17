@@ -13,6 +13,7 @@ import { translate } from "@/lib/i18n/translate.js";
 import { formatDate, getMemberName } from "@/lib/utils/display.js";
 import { getMentionHandle } from "@/lib/utils/mentions.js";
 
+import MentionTextarea from "./mention-textarea.js";
 import styles from "./page.module.css";
 
 const noticeMessageCodes = new Set([
@@ -68,10 +69,15 @@ export default async function NoticeBoardPage({ searchParams }) {
     typeof query?.notice === "string" && noticeMessageCodes.has(query.notice)
       ? translate(locale, `notice.${query.notice}`)
       : "";
-  const mentionHandles = members
-    .map(getMentionHandle)
-    .filter(Boolean)
-    .map((handle) => `@${handle}`);
+  const mentionMembers = members
+    .map((member) => ({
+      name: member.name,
+      username: getMentionHandle(member),
+    }))
+    .filter((member) => member.username)
+    .sort((firstMember, secondMember) =>
+      firstMember.username.localeCompare(secondMember.username),
+    );
 
   return (
     <>
@@ -102,24 +108,25 @@ export default async function NoticeBoardPage({ searchParams }) {
               />
             </p>
 
-            <p>
+            <div>
               <label htmlFor="post-content">{translate(locale, "notice.message")}</label>
-              <textarea
+              <MentionTextarea
                 id="post-content"
                 maxLength={2000}
+                members={mentionMembers}
                 name="content"
                 required
                 rows={5}
+                suggestionsLabel={translate(
+                  locale,
+                  "notice.mentionSuggestions",
+                )}
               />
-            </p>
+            </div>
 
             <p>
               <small>
-                {translate(locale, "notice.mentionHelp", {
-                  handles: mentionHandles.length
-                    ? `: ${mentionHandles.join(", ")}`
-                    : ".",
-                })}
+                {translate(locale, "notice.mentionSuggestionHelp")}
               </small>
             </p>
 
@@ -248,18 +255,26 @@ export default async function NoticeBoardPage({ searchParams }) {
                     type="hidden"
                     value={selectedPost._id.toHexString()}
                   />
-                  <p>
+                  <div>
                     <label htmlFor="comment-content">{translate(locale, "notice.commentLabel")}</label>
-                    <textarea
+                    <MentionTextarea
                       id="comment-content"
                       maxLength={1000}
+                      members={mentionMembers}
                       name="content"
                       required
                       rows={4}
+                      suggestionsLabel={translate(
+                        locale,
+                        "notice.mentionSuggestions",
+                      )}
                     />
-                  </p>
+                  </div>
                   <p>
-                    <small>{translate(locale, "notice.mentionsAlways")}</small>
+                    <small>
+                      {translate(locale, "notice.mentionSuggestionHelp")} {" "}
+                      {translate(locale, "notice.mentionsAlways")}
+                    </small>
                   </p>
                   <button type="submit">{translate(locale, "notice.addComment")}</button>
                 </form>
