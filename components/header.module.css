@@ -11,6 +11,7 @@
   border-bottom: 1px solid #d9ebe8;
   box-shadow: 0 1px 0 rgba(26, 77, 80, 0.03);
   backdrop-filter: blur(18px);
+  text-align: left;
 }
 
 .primaryNav,
@@ -106,7 +107,7 @@
   min-height: auto;
   padding: 0.32rem 0.45rem;
   margin: 0;
-  color: #52717b;
+  color: #405f69;
   font-size: 0.75rem;
   line-height: 1.15;
   background: #f3faf8;
@@ -203,6 +204,7 @@
   border: 1px solid #dbece8;
   border-radius: 0.9rem;
   box-shadow: 0 1.1rem 2.5rem rgba(20, 69, 72, 0.14);
+  text-align: left;
 }
 
 .notificationPanel h2 {
@@ -233,7 +235,7 @@
 }
 
 .notificationPanel small {
-  color: #78919a;
+  color: #5c747d;
   font-size: 0.72rem;
 }
 
@@ -250,35 +252,47 @@
 }
 
 .profilePanel {
-  width: 10.5rem;
+  width: 11rem;
+  padding: 0.45rem;
 }
 
 .profilePanel p,
 .profilePanel form {
+  width: 100%;
+  padding: 0;
   margin: 0;
+}
+
+.profilePanel form {
+  border-top: 1px solid #e5f0ed;
 }
 
 .profilePanel a,
 .profilePanel button {
   display: block;
+  box-sizing: border-box;
   width: 100%;
-  padding: 0.6rem 0.3rem;
+  padding: 0.65rem 0.7rem;
+  margin: 0;
   color: #284f5c;
   font-size: 0.85rem;
   font-weight: 700;
+  line-height: 1.35;
   text-align: left;
+  text-decoration: none;
   background: transparent;
   border: 0;
+  border-radius: 0.45rem;
 }
 
 .profilePanel button {
   cursor: pointer;
-  border-top: 1px solid #e5f0ed;
 }
 
 .profilePanel a:hover,
 .profilePanel button:hover {
   color: #16866d;
+  background: #f1faf8;
 }
 
 @media (max-width: 760px) {

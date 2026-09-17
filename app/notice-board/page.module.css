@@ -1,8 +1,11 @@
 :global(body):has([data-notice-board]) {
   --accent: #176f68;
   --accent-hover: #0d5f58;
+  --accent-text: #ffffff;
   --bg: #f5fcfa;
+  --border: #8aa7a4;
   --text: #1d4352;
+  --text-light: #526f79;
   grid-template-columns: 1fr minmax(0, 76rem) 1fr;
   background:
     radial-gradient(circle at 9% 20%, rgba(196, 239, 227, 0.5), transparent 24rem),
@@ -32,7 +35,7 @@
 
 .noticeBoardPage > h1 + p {
   margin: -0.85rem 0 0.1rem;
-  color: #78949d;
+  color: #58727b;
   font-size: 0.9rem;
 }
 
@@ -74,7 +77,22 @@
 .noticeBoardPage :global(textarea) {
   width: 100%;
   box-sizing: border-box;
+  color: #1d4352;
+  background: #fbfffe;
   border-color: #cfe3df;
+}
+
+.noticeBoardPage :global(input::placeholder),
+.noticeBoardPage :global(textarea::placeholder) {
+  color: #5e7881;
+  opacity: 1;
+}
+
+.noticeBoardPage :global(input:focus-visible),
+.noticeBoardPage :global(textarea:focus-visible) {
+  outline: 2px solid #75b8a8;
+  outline-offset: 1px;
+  border-color: #176f68;
 }
 
 .noticeBoardPage :global(textarea) {
@@ -84,12 +102,13 @@
 .noticeBoardPage :global(button) {
   padding: 0.55rem 0.9rem;
   font-weight: 800;
+  color: #ffffff;
   background: #176f68;
   border-color: #176f68;
 }
 
 .noticeBoardPage :global(small) {
-  color: #78939b;
+  color: #58727b;
 }
 
 .noticeBoardPage > section:not(:first-of-type) ul,
