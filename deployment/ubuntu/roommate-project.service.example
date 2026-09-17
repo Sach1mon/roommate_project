@@ -5,10 +5,11 @@ After=network-online.target
 
 [Service]
 Type=simple
-User=roommate-project
-Group=roommate-project
-WorkingDirectory=/srv/roommate-project
+User=ubuntu
+Group=ubuntu
+WorkingDirectory=/home/ubuntu/roommate_project
 EnvironmentFile=/etc/roommate-project.env
+Environment=HOME=/home/ubuntu
 Environment=PATH=/usr/local/bin:/usr/bin:/bin
 ExecStart=/usr/bin/npm run start -- --hostname 127.0.0.1 --port 3000
 Restart=on-failure
@@ -18,7 +19,7 @@ TimeoutStopSec=30s
 UMask=0027
 NoNewPrivileges=true
 PrivateTmp=true
-ProtectHome=true
+ProtectHome=false
 ProtectSystem=full
 
 [Install]
